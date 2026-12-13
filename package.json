@@ -1,7 +1,7 @@
 {
   "name": "ppt-gen",
   "version": "2.5.0",
-  "description": "PPT 生成器，从同一份源稿生成可改字的网页预览和可编辑 PPTX",
+  "description": "AI PPT 生成器，从同一份源稿生成可改字的网页预览和可编辑 PPTX",
   "type": "module",
   "private": true,
   "engines": {

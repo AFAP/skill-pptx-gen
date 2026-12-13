@@ -40,6 +40,18 @@ try {
   assert.ok(packaged.scripts.doctor);
   assert.equal(packaged.scripts.test, undefined, 'release scripts cannot point to omitted files');
   assert.equal(contents.has('examples/report.pptx'), false);
+  for (const key of ['examples_zh', 'examples_en']) {
+    const excess = await JSZip.loadAsync(first.bytes);
+    const skill = contents.get('SKILL.md').toString('utf8').replace(
+      new RegExp('^' + key + ':(?:\\r?\\n +-[^\\r\\n]*)+', 'm'),
+      key + ':\n  - "one"\n  - "two"\n  - "three"\n  - "four"');
+    const updated = structuredClone(manifest);
+    updated.files['SKILL.md'] = sha256(skill);
+    excess.file(`${manifest.name}/SKILL.md`, skill);
+    excess.file(`${manifest.name}/package-manifest.json`, JSON.stringify(updated));
+    await assert.rejects(() => inspectSkillArchive(excess.generateAsync({ type: 'nodebuffer' })),
+      new RegExp(key + ' 最多 3 个示例，当前 4 个'));
+  }
   const tampered = await JSZip.loadAsync(first.bytes);
   tampered.file(`${manifest.name}/core/source-edit.mjs`, 'tampered');
   await assert.rejects(() => inspectSkillArchive(tampered.generateAsync({ type: 'nodebuffer' })), /SHA-256/);

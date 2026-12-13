@@ -92,8 +92,21 @@ export async function inspectSkillArchive(bytes) {
   const skill = payload.get('SKILL.md').toString('utf8');
   const header = /^---\r?\n([\s\S]*?)\r?\n---/.exec(skill)?.[1];
   if (!header) throw new Error('SKILL.md 缺少 frontmatter');
-  for (const key of ['name', 'version', 'display_name', 'display_name_en', 'description', 'description_zh', 'description_en', 'author', 'examples_zh', 'examples_en']) {
+  for (const key of ['name', 'version', 'display_name', 'display_name_en', 'description', 'description_zh', 'description_en', 'author']) {
     if (!new RegExp(`^${key}:\\s*\\S`, 'm').test(header) && !new RegExp(`^${key}:\\s*\\r?\\n +-[ ]`, 'm').test(header)) throw new Error(`缺少市场字段: ${key}`);
+  }
+  // Count each language separately in SKILL.md's YAML block lists.
+  const lines = header.split(/\r?\n/);
+  for (const key of ['examples_zh', 'examples_en']) {
+    const start = lines.findIndex(line => line.trimEnd() === key + ':');
+    if (start < 0) throw new Error('缺少市场字段: ' + key);
+    let count = 0;
+    for (const line of lines.slice(start + 1)) {
+      if (/^[^\s#-]/.test(line)) break;
+      if (/^\s*-\s+\S/.test(line)) count++;
+    }
+    if (!count) throw new Error('缺少市场字段: ' + key);
+    if (count > 3) throw new Error(key + ' 最多 3 个示例，当前 ' + count + ' 个');
   }
   const skillVersion = /^version:\s*["']?([^\s"']+)/m.exec(header)?.[1];
   const skillName = /^name:\s*["']?([^\s"']+)/m.exec(header)?.[1];

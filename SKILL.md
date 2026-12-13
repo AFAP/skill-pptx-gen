@@ -2,25 +2,23 @@
 name: ppt-gen
 description: 把主题、文档、数据或参考图做成可编辑的 PPTX。用于制作 PPT、幻灯片、演示文稿和 slide deck，支持按使用场景试排设计、网页预览改字、逐页改稿与导出。
 version: "2.5.0"
-display_name: PPT 生成器
-display_name_en: PPT Generator
+display_name: AI PPT 生成器
+display_name_en: AI PPT Generator
 category: office
 author: 阿富
 description_zh: "从一个主题、现成材料或参考图起稿，按会场汇报、会后传阅等场景设计可编辑 PPT。支持样页试排、网页改字、逐页改稿清单与 PPTX 导出。"
 description_en: "Create editable PowerPoint slides from a topic, source material, or a visual reference. Try sample layouts for live delivery or independent reading, edit text in a browser preview, collect page-specific feedback, and export PPTX."
 examples_zh:
   - "把这份季度报告做成管理层汇报，先试排一页会场版和一页传阅版，我想看看哪种更合适。"
-  - "把这份报告整理成 10 页管理层汇报，保留关键数据与来源；本地有生图技能时按需配插画，交付可编辑 PPT 和网页预览。"
   - "参考这张截图还原一页 PPT，标题、正文和主要图形保持可编辑，复杂背景可以局部使用图片。"
   - "把这组季度数据做成 5 页分析汇报，使用可编辑图表，说明主要变化，并提供可改字的网页预览。"
 examples_en:
   - "Turn this quarterly report into an executive deck. Show me a sample slide for live delivery and one for sharing so I can choose."
-  - "Turn this report into a 10-slide executive presentation. Preserve key data and sources, use a local image-generation skill for suitable illustrations if available, and deliver editable PPTX plus a web preview."
   - "Recreate this reference screenshot as a slide. Keep text and key shapes editable; use images for complex background details."
   - "Create a 5-slide analysis from this quarterly data, with editable charts, key findings and a web preview where I can edit text."
 ---
 
-# PPT 生成器
+# AI PPT 生成器
 
 根据内容关系决定叙事和构图，通过统一编译器生成网页预览与 PPTX。默认用 Creative DSL；需要普通清单或快速交付时可用 Compact，同一套幻灯片可以混用。
 
