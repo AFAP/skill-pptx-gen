@@ -248,44 +248,30 @@
     }
     try {
       const img = await loadImage(src);
-      // 与导出端 imageSizing 保持一致：兼容 "contain" 与 {type:"contain"}，并容忍多层包装
-      let sizingType = elop.sizing;
-      while (sizingType && typeof sizingType === 'object') sizingType = sizingType.type;
-      const sizing = sizingType === 'contain' ? 'contain' : sizingType === 'crop' ? 'crop' : 'cover';
-      // transparency 与 opacity 共同决定可见度，与导出端的 combinedTransparency 等价
+      elop._imageSize = { width: img.naturalWidth, height: img.naturalHeight };
+      const { x, y, width, height, crop } = imagePlacement(elop);
       const transparency = Math.min(100, Math.max(0, elop.transparency ?? 0));
       const cfg = applyFlip({
-        x: elop.x, y: elop.y, rotation: elop.rotation || elop.rotate || 0,
+        x, y, width, height, rotation: elop.rotation || elop.rotate || 0,
         opacity: (elop.opacity ?? 1) * (1 - transparency / 100),
         cornerRadius: elop.cornerRadius || 0, stroke: elop.stroke, strokeWidth: elop.strokeWidth,
         image: img, ...konvaShadow(elop),
-      }, elop, elop.width, elop.height);
-      if (sizing === 'contain') {
-        // 完整容纳：等比缩放置中（不拉伸）
-        const scale = Math.min(elop.width / img.width, elop.height / img.height);
-        cfg.width = img.width * scale;
-        cfg.height = img.height * scale;
-        cfg.x = elop.x + (elop.width - cfg.width) / 2;
-        cfg.y = elop.y + (elop.height - cfg.height) / 2;
-      } else if (sizing === 'crop') {
-        // 裁剪框以 0–1 比例表达（与导出端同一约定），换算到源图像素——Konva.crop 的原生空间
-        const spec = elop.sizing && typeof elop.sizing === 'object' ? elop.sizing : {};
-        const cl = v => { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0; };
-        const fx = cl(spec.x), fy = cl(spec.y);
-        const fw = Math.min(cl(spec.width), 1 - fx);
-        const fh = Math.min(cl(spec.height), 1 - fy);
-        cfg.width = elop.width;
-        cfg.height = elop.height;
-        cfg.crop = { x: fx * img.width, y: fy * img.height, width: fw * img.width, height: fh * img.height };
+      }, elop, width, height);
+      if (crop) cfg.crop = {
+        x: crop.x * img.naturalWidth, y: crop.y * img.naturalHeight,
+        width: crop.width * img.naturalWidth, height: crop.height * img.naturalHeight,
+      };
+      if (elop.rounding === true) {
+        // Use the fitted image bounds, including letterboxing in contain mode.
+        const clip = new Konva.Group({ clipFunc(ctx) {
+          ctx.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
+        } });
+        group.add(clip);
+        clip.add(new Konva.Image({ ...cfg, cornerRadius: 0 }));
       } else {
-        // 裁满：居中裁剪
-        const scale = Math.max(elop.width / img.width, elop.height / img.height);
-        const cw = elop.width / scale, ch = elop.height / scale;
-        cfg.width = elop.width;
-        cfg.height = elop.height;
-        cfg.crop = { x: (img.width - cw) / 2, y: (img.height - ch) / 2, width: cw, height: ch };
+        cfg.cornerRadius = Math.min(cfg.cornerRadius, width / 2, height / 2);
+        group.add(new Konva.Image(cfg));
       }
-      group.add(new Konva.Image(cfg));
     } catch (e) {
       const ph = new Konva.Rect({ x: elop.x, y: elop.y, width: elop.width, height: elop.height, fill: '#FEE2E2', stroke: '#FCA5A5', strokeWidth: 1 });
       const label = new Konva.Text({ x: elop.x, y: elop.y, width: elop.width, height: elop.height, text: '图片加载失败', fontSize: 13, fill: '#B91C1C', align: 'center', verticalAlign: 'middle' });
@@ -341,9 +327,7 @@
       ellipsis: elop.ellipsis || false,
       ...konvaShadow(elop),
     };
-    if (elop.underline) cfg.textDecoration = 'underline';
-    // strike 与旧字段 strikethrough 等价；导出端同样落到 PPT 原生 strike
-    if (elop.strike ?? elop.strikethrough) cfg.textDecoration = 'line-through';
+    cfg.textDecoration = [elop.underline && 'underline', (elop.strike ?? elop.strikethrough) && 'line-through'].filter(Boolean).join(' ');
     // 文字描边（导出端写 PPT 原生 <a:ln>）：Konva 的文字描边同样以字形轮廓为中心，
     // fillAfterStrokeEnabled 保证填充画在描边之上，避免笔画变粗发虚。
     if (elop.outline && typeof elop.outline === 'object' && !Array.isArray(elop.outline)) {
@@ -373,6 +357,13 @@
     if (opts.onDiagnostic) {
       const measure = new Konva.Text({ ...cfg, height: undefined });
       const required = measure.height();
+      if (cfg.wrap === 'none') {
+        const fullLine = new Konva.Text({ ...cfg, width: undefined, height: undefined, ellipsis: false });
+        const requiredWidth = fullLine.width();
+        fullLine.destroy();
+        if (requiredWidth > elop.width + 2) opts.onDiagnostic({ severity: 'warning', code: 'TEXT_WIDTH_OVERFLOW',
+          sourcePath: elop.sourcePath || elop.originPath, message: `${elop.id}: 不换行文字宽 ${Math.ceil(requiredWidth)}px，容器 ${elop.width}px` });
+      }
       measure.destroy();
       if (required > elop.height + 2) opts.onDiagnostic({ severity: 'warning', code: 'TEXT_OVERFLOW',
         sourcePath: elop.sourcePath || elop.originPath, message: `${elop.id}: 实测文字高 ${Math.ceil(required)}px，容器 ${elop.height}px` });
@@ -557,13 +548,15 @@
     const gridColor = opts.gridColor || '#CBD5E1';
     const borderColor = opts.border || '#E2E8F0';
     const bgColor = opts.slideBackground || '#FFFFFF';
+    const chartText = attrs => new Konva.Text({ fontFamily: opts.fontFamily, ...attrs });
     const fmt = (v, code) => (typeof formatNumber === 'function' ? formatNumber(v, code) : String(v));
 
     // 标题：位置/字号/颜色/对齐由选项决定
     const chartTitle = elop.showTitle === true && (elop.chartTitle || elop.title) ? String(elop.chartTitle || elop.title) : '';
-    const titleH = chartTitle ? c.titleFontSize * 1.9 : 0;
+    const { titleH, legendNames, legendFS, legendSideW, legendH, scaleMin, scaleMax, vSpan, valTicks, valLabels,
+      valLabelFS, catLabelFS, showValAxis, showCatAxis, axisW, catBandW, catTitleH, padL, padT, cw, ch } = chartLayout(elop, model, c);
     if (chartTitle) {
-      group.add(new Konva.Text({
+      group.add(chartText({
         x, y, width: w, height: titleH,
         text: chartTitle, fontSize: c.titleFontSize * 1.3,
         fontStyle: c.titleBold ? 'bold' : 'normal',
@@ -572,15 +565,11 @@
     }
 
     // 图例：位置（t/b/l/r/tr）、字号、颜色
-    const legendNames = isPieLike ? labels : series.map(s => s.name).filter(Boolean);
     const wantLegend = elop.showLegend === true && legendNames.length > 0;
     const legendPos = c.legendPos;
-    const legendFS = c.legendFontSize * 1.32;
     const legendColor = c.legendColor || secondary;
     const legendSide = legendPos === 'l' || legendPos === 'r';
     const legendW = legendNames.reduce((a, n) => a + 14 + estTextWidth(String(n), legendFS) + 16, 12);
-    const legendH = wantLegend && !legendSide ? legendFS + 10 : 0;
-    const legendSideW = wantLegend && legendSide ? 92 : 0;
     const legendSideH = wantLegend && legendSide ? legendNames.length * (legendFS + 6) + 8 : 0;
     if (wantLegend) {
       let lx, ly;
@@ -594,53 +583,22 @@
         const col = colors[i % colors.length];
         group.add(new Konva.Rect({ x: lx, y: ly + 3, width: 10, height: 10, fill: col, cornerRadius: 2 }));
         const tw = estTextWidth(String(name), legendFS);
-        group.add(new Konva.Text({
-          x: lx + 14, y: ly, width: legendSide ? 72 : tw + 8, height: legendFS + 6,
+        group.add(chartText({
+          x: lx + 14, y: ly, width: legendSide ? legendSideW - 22 : tw + 8, height: legendFS + 6,
           text: String(name), fontSize: legendFS, fill: legendColor, verticalAlign: 'middle',
         }));
         if (legendSide) ly += legendFS + 6; else lx += 14 + tw + 16;
       });
     }
 
-    // 数值轴刻度：min/max/majorUnit 由选项决定，缺省沿用数据域
-    const vMin = c.valAxisMinVal != null ? c.valAxisMinVal : model.yDomain.min;
-    const vMax = c.valAxisMaxVal != null ? c.valAxisMaxVal : model.yDomain.max;
-    const scaleMin = vMin;
-    const scaleMax = vMax;
-    const vSpan = (scaleMax - scaleMin) || 1;
-    const vStep = c.valAxisMajorUnit != null && c.valAxisMajorUnit > 0 ? c.valAxisMajorUnit : vSpan / 5;
-    const valTicks = [];
-    for (let v = scaleMin; v <= scaleMax + vStep * 1e-6 && valTicks.length < 80; v += vStep) valTicks.push(Number(v.toFixed(6)));
-    const showValAxis = c.valAxisHidden !== true;
-    const valLabelFS = c.valAxisLabelFontSize * 1.32;
-    const valLabels = valTicks.map(v => fmt(v, c.valAxisLabelFormatCode));
-    const axisW = showValAxis ? Math.max(...valLabels.map(t => estTextWidth(t, valLabelFS)), 8) + 4 : 4;
-
-    // 分类轴尺寸
-    const catLabelFS = c.catAxisLabelFontSize * 1.32;
-    const showCatAxis = c.catAxisHidden !== true && labels.length > 0;
     const rot = c.catAxisLabelRotate;
-    const catLongest = labels.reduce((a, l) => Math.max(a, estTextWidth(String(l), catLabelFS)), 0);
-    const catBandW = showCatAxis && horizontal ? catLongest + 8 : 0;
-    const catTextH = !showCatAxis ? 0 : horizontal ? catLabelFS + 6
-      : (rot ? catLongest * Math.sin(Math.abs(rot) * Math.PI / 180) + catLabelFS : catLabelFS + 6);
-    const catTitleH = c.showCatAxisTitle && c.catAxisTitle ? c.catAxisTitleFontSize * 1.8 : 0;
-    const valTitleW = c.showValAxisTitle && c.valAxisTitle && !horizontal ? c.valAxisTitleFontSize * 1.8 : 0;
-
-    const labelH = isPieLike ? 0 : catTextH + catTitleH;
-    const padL = (horizontal ? catBandW : axisW + valTitleW) + 10;
-    const padT = titleH + (wantLegend && !legendSide && legendPos !== 'b' ? legendH : 0) + 6;
-    const padR = (wantLegend && legendPos === 'r' ? legendSideW : 0) + 10;
-    const padB = (wantLegend && legendPos === 'b' ? legendH : 0) + labelH + 8;
-    const cw = Math.max(10, w - padL - padR);
-    const ch = Math.max(10, h - padT - padB);
     const plotX = x + padL;
     const plotY = y + padT;
     // 数值 → 坐标：水平条（barDir:'bar'）数值轴在下方、由左向右
     const valueToPos = v => horizontal
       ? plotX + cw * (v - scaleMin) / vSpan
       : plotY + ch * (scaleMax - v) / vSpan;
-    const zeroPos = valueToPos(0);
+    const zeroPos = valueToPos(Math.max(scaleMin, Math.min(0, scaleMax)));
     const maxV = Math.max(1e-9, ...series.flatMap(s => s.values || []).flat().map(Number).filter(v => !isNaN(v)).map(Math.abs));
 
     /** 数据标签文本：showCatName / showSerName / showValue / showPercent 组合 */
@@ -652,7 +610,7 @@
       if (c.showPercent && total) parts.push(fmt(v / total * 100, '0.0') + '%');
       return parts.join(' ');
     };
-    const dLabelFS = c.dataLabelFontSize * 1.4;
+    const dLabelFS = c.dataLabelFontSize / 0.75;
 
     /* --- 网格线（style 为 none 时不画，与 PPTX 省略 <c:majorGridlines> 一致） --- */
     const gridStyle = g => ({ stroke: g.color || borderColor, strokeWidth: g.size || 1, dash: g.style === 'dash' ? [6, 4] : g.style === 'dot' ? [2, 3] : undefined });
@@ -680,12 +638,12 @@
       const labelRight = plotX - 4;
       valTicks.forEach((v, ti) => {
         if (horizontal) {
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: valueToPos(v) - axisW, y: plotY + ch + 3, width: axisW * 2, height: valLabelFS + 2,
             text: valLabels[ti], fontSize: valLabelFS, fill: c.valAxisLabelColor || secondary, align: 'center',
           }));
         } else {
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: labelRight - axisW, y: valueToPos(v) - valLabelFS / 2 - 1, width: axisW, height: valLabelFS + 2,
             text: valLabels[ti], fontSize: valLabelFS, fill: c.valAxisLabelColor || secondary, align: 'right', verticalAlign: 'middle',
           }));
@@ -701,7 +659,7 @@
     if (c.showValAxisTitle && c.valAxisTitle && !horizontal && !isPieLike) {
       const fs = c.valAxisTitleFontSize * 1.35;
       const tw = estTextWidth(c.valAxisTitle, fs) + 10;
-      group.add(new Konva.Text({
+      group.add(chartText({
         x: x + 6 + (fs + 4) / 2, y: plotY + ch / 2, width: tw, height: fs + 4,
         text: c.valAxisTitle, fontSize: fs, fill: secondary, align: 'center', verticalAlign: 'middle',
         rotation: -90, offsetX: tw / 2, offsetY: (fs + 4) / 2,
@@ -731,7 +689,7 @@
         const text = labelText(0, i, v, total);
         if (text) {
           const mid = (angle + sweep / 2) * Math.PI / 180;
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: cx + labelR * Math.cos(mid) - 32, y: cy + labelR * Math.sin(mid) - dLabelFS / 2 - 1,
             width: 64, height: dLabelFS + 2, text, fontSize: dLabelFS,
             fontStyle: c.dataLabelFontBold ? 'bold' : 'normal',
@@ -760,7 +718,7 @@
         const a = -Math.PI / 2 + i * 2 * Math.PI / n;
         group.add(new Konva.Line({ points: [cx, cy, cx + r * Math.cos(a), cy + r * Math.sin(a)], stroke: '#E2E8F0', strokeWidth: 1 }));
         if (labels[i]) {
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: cx + (r + 12) * Math.cos(a) - 40, y: cy + (r + 12) * Math.sin(a) - 8, width: 80, height: 16,
             text: String(labels[i]), fontSize: 10, fill: secondary, align: 'center',
           }));
@@ -806,7 +764,7 @@
           fill: col, opacity: 0.2, closed: true,
         }));
         if (type !== 'area') group.add(new Konva.Line({
-          points: pts.flat(), stroke: col, strokeWidth: c.lineSize,
+          points: pts.flat(), stroke: col, strokeWidth: c.lineSize / 0.75,
           tension: c.lineSmooth ? 0.4 : 0, // lineSmooth → 样条张力
           lineCap: 'round', lineJoin: 'round',
         }));
@@ -815,8 +773,8 @@
           const text = labelText(si, i, Number(s.values?.[i]) || 0, null);
           if (text) {
             const above = dpos !== 'b' && dpos !== 'ctr';
-            group.add(new Konva.Text({
-              x: p[0] - 32, y: above ? p[1] - dLabelFS - 4 : p[1] + 4, width: 64, height: dLabelFS + 2,
+            group.add(chartText({
+              x: p[0] - 32, y: above ? p[1] - dLabelFS - 12 : p[1] + 12, width: 64, height: dLabelFS + 2,
               text, fontSize: dLabelFS, fontStyle: c.dataLabelFontBold ? 'bold' : 'normal',
               fill: c.dataLabelColor || secondary, align: 'center',
             }));
@@ -837,14 +795,16 @@
       const slot = (horizontal ? ch : cw) / n;
       const groupCount = stacked ? 1 : series.length;
       const bw = Math.max(1, slot / (groupCount + c.barGapWidthPct / 100));
-      const acc = new Array(n).fill(0);
+      const positive = new Array(n).fill(0), negative = new Array(n).fill(0);
+      const inAxis = v => valueToPos(Math.min(scaleMax, Math.max(scaleMin, v)));
       const dpos = c.dataLabelPosition;
       for (let i = 0; i < n; i++) {
         for (let si = 0; si < series.length; si++) {
           const v = plot[si][i] || 0;
+          const acc = v < 0 ? negative : positive;
           const base = stacked ? acc[i] : 0;
-          const p1 = valueToPos(base);
-          const p2 = valueToPos(stacked ? base + v : v);
+          const p1 = inAxis(base);
+          const p2 = inAxis(base + v);
           const lo = Math.min(p1, p2), hi = Math.max(p1, p2);
           const center = (horizontal ? plotY : plotX) + slot * i + slot / 2;
           const offset = stacked ? 0 : (si - (series.length - 1) / 2) * bw;
@@ -855,26 +815,22 @@
             group.add(new Konva.Rect({ x: center + offset - bw / 2, y: lo, width: bw, height: hi - lo, fill: col }));
           }
           if (stacked) acc[i] = base + v;
-          const text = labelText(si, i, v, percentStacked ? 100 : null);
+          if (hi === lo && v !== 0) continue;
+          const text = labelText(si, i, raw[si][i], percentStacked ? totals[i] : null);
           if (!text) continue;
           const inside = dpos === 'inEnd' || dpos === 'ctr';
-          if (horizontal) {
-            group.add(new Konva.Text({
-              x: inside ? hi - bw - 2 : hi + 3, y: center + offset - dLabelFS / 2 - 1,
-              width: inside ? bw : 80, height: dLabelFS + 2, text, fontSize: dLabelFS,
-              fontStyle: c.dataLabelFontBold ? 'bold' : 'normal',
-              fill: inside ? bgColor : (c.dataLabelColor || secondary),
-              align: inside ? 'right' : 'left', verticalAlign: 'middle',
-            }));
-          } else {
-            group.add(new Konva.Text({
-              x: center + offset - bw / 2 - 12, y: inside ? lo + 3 : lo - dLabelFS - 4,
-              width: bw + 24, height: dLabelFS + 2, text, fontSize: dLabelFS,
-              fontStyle: c.dataLabelFontBold ? 'bold' : 'normal',
-              fill: inside ? bgColor : (c.dataLabelColor || secondary),
-              align: 'center',
-            }));
-          }
+          const direction = v < 0 ? -1 : 1;
+          const span = Math.max(64, estTextWidth(text, dLabelFS) + 12);
+          const offsetFromEnd = (inside ? -1 : 1) * direction * (horizontal ? span / 2 + 6 : dLabelFS / 2 + 10);
+          const position = dpos === 'ctr' ? (lo + hi) / 2 : p2 + (horizontal ? 1 : -1) * offsetFromEnd;
+          group.add(chartText({
+            x: (horizontal ? position : center + offset) - span / 2,
+            y: (horizontal ? center + offset : position) - dLabelFS / 2 - 1,
+            width: span, height: dLabelFS + 2, text, fontSize: dLabelFS,
+            fontStyle: c.dataLabelFontBold ? 'bold' : 'normal',
+            fill: c.dataLabelColor || secondary,
+            align: horizontal && dpos !== 'ctr' ? ((v < 0) !== inside ? 'right' : 'left') : 'center', verticalAlign: 'middle',
+          }));
         }
       }
     }
@@ -886,21 +842,21 @@
       for (let i = 0; i < n; i++) {
         const col = c.catAxisLabelColor || secondary;
         if (horizontal) {
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: plotX - catBandW - 4, y: plotY + slot * i, width: catBandW, height: slot,
             text: String(labels[i]), fontSize: catLabelFS, fill: col, align: 'right', verticalAlign: 'middle',
           }));
         } else if (rot) {
           const tw = estTextWidth(String(labels[i]), catLabelFS) + 8;
-          group.add(new Konva.Text({
+          group.add(chartText({
             x: plotX + slot * (i + 0.5), y: plotY + ch + 4 + (catLabelFS + 4) / 2,
             width: tw, height: catLabelFS + 4,
             text: String(labels[i]), fontSize: catLabelFS, fill: col, align: 'center', verticalAlign: 'middle',
             rotation: rot, offsetX: tw / 2, offsetY: (catLabelFS + 4) / 2,
           }));
         } else {
-          group.add(new Konva.Text({
-            x: plotX + slot * i, y: plotY + ch + 3, width: slot, height: catLabelFS + 4,
+          group.add(chartText({
+            x: plotX + slot * i, y: plotY + ch + catLabelFS, width: slot, height: catLabelFS + 4,
             text: String(labels[i]), fontSize: catLabelFS, fill: col, align: 'center', verticalAlign: 'top',
           }));
         }
@@ -914,7 +870,7 @@
     }
     // 分类轴标题
     if (c.showCatAxisTitle && c.catAxisTitle) {
-      group.add(new Konva.Text({
+      group.add(chartText({
         x, y: y + h - catTitleH - 2, width: w, height: catTitleH,
         text: c.catAxisTitle, fontSize: c.catAxisTitleFontSize * 1.35,
         fill: c.catAxisLabelColor || secondary, align: 'center', verticalAlign: 'middle',
@@ -956,10 +912,11 @@
           group.add(new Konva.Rect({ x: x + ci * cw, y: y + ri * rh, width: cw, height: rh, fill: bg, stroke: colorToFill(elop.borderColor) || '#E2E8F0', strokeWidth: 1 }));
           group.add(new Konva.Text({
             x: x + ci * cw + 6, y: y + ri * rh, width: cw - 12, height: rh,
-            text: String(row[ci] ?? ''), fontSize, fontFamily: opts.fontFamily,
-            fontStyle: isHd && elop.header?.bold !== false ? 'bold' : 'normal',
+            text: String(row[ci] ?? ''), fontSize, fontFamily: elop.fontFamily || opts.fontFamily,
+            fontStyle: [(isHd ? elop.header?.bold !== false : elop.bold) && 'bold', elop.italic && 'italic'].filter(Boolean).join(' ') || 'normal',
+            textDecoration: [elop.underline && 'underline', elop.strike && 'line-through'].filter(Boolean).join(' '),
             fill: isHd ? hdColor : bodyColor,
-            align: elop.align || 'left', verticalAlign: 'middle',
+            align: elop.align || 'left', verticalAlign: normalizeValign(elop.verticalAlign ?? 'middle'),
           }));
         }
       });
@@ -1059,6 +1016,9 @@
           rendered = { ...elop, rotation: 0, rotate: 0, ...(['chart', 'table'].includes(elop.elType) ? { opacity: 1 } : {}) };
         }
         await r(rendered, target, layer, { ...opts, _elementIndex: i });
+        // A rotated image was rendered from a copy. Keep the loaded dimensions
+        // for browser export even when the preview has no embedded resources.
+        if (rendered !== elop && rendered._imageSize) elop._imageSize = rendered._imageSize;
       } catch (e) {
         const message = `第${(opts._slideIndex || 0) + 1}页 ${elop.id || elop.elType}: ${e.message}`;
         if (opts.strict !== false) throw new Error(message);
@@ -1100,9 +1060,13 @@
         layer.add(new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: bgColor }));
       } else if (typeof bgSpec === 'string' && bgSpec) {
         await loadImage(bgSpec).then(img => {
-          const s2 = Math.max(PPT_WIDTH / img.width, PPT_HEIGHT / img.height);
-          const cw = PPT_WIDTH / s2, ch = PPT_HEIGHT / s2;
-          const bgImg = new Konva.Image({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, image: img, crop: { x: (img.width - cw) / 2, y: (img.height - ch) / 2, width: cw, height: ch } });
+          slideSpec._backgroundSize = { width: img.naturalWidth, height: img.naturalHeight };
+          const frame = { width: PPT_WIDTH, height: PPT_HEIGHT };
+          const { crop } = imagePlacement(frame, slideSpec._backgroundSize);
+          const bgImg = new Konva.Image({ ...frame, image: img, crop: {
+            x: crop.x * img.naturalWidth, y: crop.y * img.naturalHeight,
+            width: crop.width * img.naturalWidth, height: crop.height * img.naturalHeight,
+          } });
           layer.add(bgImg);
           bgImg.moveToBottom();
           layer.batchDraw();

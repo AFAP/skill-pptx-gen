@@ -16,7 +16,7 @@ npm run release:verify -- dist/ppt-gen.zip --check-browser
 
 没有 Chrome/Edge 的构建机可省去浏览器测试及 `--check-browser`，验收报告会记录 `browserChecked:false`。发布验收始终要求 SVG 实测成功；普通用户只做无 SVG 的稿件时可以不安装 sharp。`PPT_BROWSER` 可指定浏览器，验收命令也支持 `--browser <路径>`。
 
-`release:verify` 在系统临时目录解压 ZIP，重新联网执行 `npm ci --include=optional`，确认三个依赖都解析到解压包自己的 `node_modules`，再实测环境并从中文路径构建包含文字、相对路径 PNG、SVG、原生图表和表格的稿件。构建报告必须无失败、无跳过，OOXML 必须包含正文、表格和图表，并核对产物哈希。临时安装及验收产物结束后清理，不借用开发目录的依赖。
+`release:verify` 在系统临时目录解压 ZIP，执行 `npm ci --include=optional`，确认 `image-size`、`jszip`、`pptxgenjs` 和 `sharp` 都解析到解压包自己的 `node_modules`，再实测环境并从中文路径构建包含文字、相对路径 PNG、SVG、原生图表和表格的稿件。构建报告必须无失败、无跳过，OOXML 必须包含正文、表格和图表，并核对产物哈希。临时安装及验收产物结束后清理，不借用开发目录的依赖。
 
 成功的发布产物：
 

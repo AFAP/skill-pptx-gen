@@ -8,7 +8,7 @@ import { dumpDOM } from './browser.mjs';
 
 const argv = process.argv.slice(2);
 if (!argv[0] || argv.includes('--help')) {
-  console.log('用法: node tools/check_preview.mjs preview.html [--json] [--screenshots output-dir] [--browser path]');
+  console.log('用法: node tools/check_preview.mjs preview.html [--json] [--screenshots output-dir] [--layout layout.json] [--browser path]');
   process.exit(argv.includes('--help') ? 0 : 2);
 }
 const option = key => argv.includes(key) ? argv[argv.indexOf(key) + 1] : null;
@@ -25,6 +25,14 @@ try {
       if (!window.PPT_PREVIEW_READY) throw new Error('请用当前 make_preview 重新生成预览');
       await window.PPT_PREVIEW_READY;
       result.slides = stages.length;
+      if (${Boolean(option('--layout'))}) {
+        result.layout = stages.map(({ layer }) => layer.find('Text')
+          .filter(node => node._elop?.elType === 'text')
+          .map(node => ({
+            name: node._elop.objectName || node._elop.id,
+            text: node.text(), lines: node.textArr.length,
+          })));
+      }
       for (const diagnostic of previewDiagnostics) result[diagnostic.severity === 'error' ? 'errors' : 'warnings'].push(diagnostic);
       if (${Boolean(option('--screenshots'))}) {
         PptPreview.applyZoom(stages, 1);
@@ -42,6 +50,12 @@ try {
   const match = stdout.match(/<pre id="__PPT_CHECK__">([^<]*)<\/pre>/);
   if (!match) throw new Error('浏览器未返回检查结果: ' + stderr.slice(-400));
   const result = JSON.parse(decodeURIComponent(match[1]));
+  if (result.layout) {
+    const target = resolve(option('--layout'));
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, JSON.stringify({ pages: result.layout, warnings: result.warnings }, null, 2));
+    delete result.layout;
+  }
   if (result.images) {
     const dir = resolve(option('--screenshots')); await mkdir(dir, { recursive: true });
     for (const [index, data] of result.images.entries()) await writeFile(join(dir, `slide-${String(index + 1).padStart(2, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));

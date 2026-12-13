@@ -95,8 +95,8 @@ assert.equal(imageSizing({ type: 'crop' }), 'crop');
 assert.equal(imageSizing('crop'), 'crop');
 const crop = grab({ elType: 'image', data: 'data:image/png;base64,AA==', x: 0, y: 0, width: 200, height: 160, sizing: { type: 'crop', x: 0.25, y: 0.25, width: 0.5, height: 0.5 } })[0].opt;
 assert.equal(crop.sizing.type, 'crop');
-assert.ok(Math.abs(crop.sizing.x - inch(200 * 0.25)) < 1e-3);
-assert.ok(Math.abs(crop.sizing.w - inch(200 * 0.5)) < 1e-3);
+assert.ok(Math.abs(crop.sizing.x - inch(200 * 0.25 / 0.5)) < 1e-3);
+assert.ok(Math.abs(crop.sizing.w - inch(200)) < 1e-3);
 assert.throws(() => grab({ elType: 'image', data: 'data:image/png;base64,AA==', x: 0, y: 0, width: 10, height: 10, sizing: { type: 'crop' } }), /需要 width\/height/);
 
 // 文字描边/发光：注册表曾声称"仅 PPTX 生效"，而导出端当时根本没有实现（两端都静默丢字段）。
@@ -120,8 +120,9 @@ const bordered = grab({ elType: 'table', id: 'grid', x: 0, y: 0, width: 400, hei
 assert.equal(bordered.rows[0][0].options.border.color, 'D8E1E8');
 assert.equal(bordered.rows[0][0].options.border.pt, 0.75, '预览 1px 描边 → 0.75pt');
 assert.equal(bordered.rows[1][1].options.border.type, 'solid');
-// 未显式给色时保持 PowerPoint 原生默认边框：不写 border，不改既有版式
-assert.equal(grab({ elType: 'table', id: 'plain', x: 0, y: 0, width: 400, height: 120, rows: [['A']] })[0].rows[0][0].options.border, undefined);
+const plainCell = grab({ elType: 'table', id: 'plain', x: 0, y: 0, width: 400, height: 120, rows: [['A']] })[0].rows[0][0].options;
+assert.equal(plainCell.border.color, 'E2E8F0');
+assert.deepEqual(plainCell.margin, [0, 0.0625, 0, 0.0625]);
 
 // 仅 PPTX 的文字版式能力：注册表声明"仅 PPTX 生效"，导出端就必须**真的**写进原生文件。
 // 这批字段曾经只存在于注册表里（两端都不读），用户看到"仅 PPTX 生效"却什么也拿不到。
@@ -191,10 +192,9 @@ assert.ok(capabilityIssues({ elType: 'shape-preset', shape: 'wedgeRectCallout', 
 assert.deepEqual(capabilityIssues({ elType: 'shape-preset', shape: 'hexagon', width: 180, height: 100 }), []);
 
 const stats = capabilityStats();
-// 94 = 1280px 基线能力里已打通的部分；align 因 justify 只在 PPTX 生效而按取值细分，不计入 both。
-assert.ok(stats.both >= 94, `两端一致字段偏少：${stats.both}`);
-// 单向能力只应减少：新增单向字段必须先显式抬高这个上限（旧值 21，打通的 outline/borderColor/align:justify 等已扣除）。
-assert.ok(stats.oneSided <= 18, `单向字段过多，说明一致性在退化：${stats.oneSided}`);
+// 图片圆角和椭圆裁切两端均支持，基线从 94 提高到 96。
+assert.ok(stats.both >= 96, `两端一致字段偏少：${stats.both}`);
+assert.ok(stats.oneSided <= 16, `单向字段过多，说明一致性在退化：${stats.oneSided}`);
 
 /* ============ 3. 校验器：新能力必须可诊断 ============ */
 const bad = validateDeck({ slides: [{ elements: [
@@ -280,6 +280,37 @@ buffer = await sanitizePptxBuffer(buffer, { warn() {} });
 const xml = await (await JSZip.loadAsync(buffer)).file('ppt/slides/slide1.xml').async('string');
 
 const expect = (needle, label = needle) => assert.ok(xml.includes(needle), `OOXML 缺少 ${label}`);
+// PptxGenJS treats sizing.w/h as the final frame, independent of srcRect.
+const cropFrame = xml.match(/<p:pic>[\s\S]*?<a:ext cx="(\d+)" cy="(\d+)"/);
+assert.ok(Math.abs(Number(cropFrame[1]) / 9525 - 200) < 0.05);
+assert.ok(Math.abs(Number(cropFrame[2]) / 9525 - 160) < 0.05);
+const wide = 'data:image/png;base64,' + makePng(120, 60).toString('base64');
+const square = { elType: 'image', data: wide, width: 200, height: 200, y: 40 };
+const placement = await buildPresentation(PptxGenJS, { slides: [{ background: wide, elements: [
+  { ...square, id: 'cover', x: 10, opacity: 0.5, transparency: 20, cornerRadius: 24 },
+  { ...square, id: 'contain', x: 300, sizing: 'contain', rounding: true },
+  { elType: 'text', text: 'AB\nCD', x: 600, y: 50, width: 240, height: 90, fontSize: 20, lineHeight: 1.4, letterSpacing: -0.4 },
+] }] });
+const placed = await sanitizePptxBuffer(await placement.pptx.write({ outputType: 'nodebuffer' }), { warn() {} }, placement.compiledDeck);
+const placedXml = await (await JSZip.loadAsync(placed)).file('ppt/slides/slide1.xml').async('string');
+const [coverPic, containPic] = placedXml.match(/<p:pic>[\s\S]*?<\/p:pic>/g);
+assert.match(placedXml, /<p:bg>[\s\S]*?<a:srcRect l="5556" r="5556" t="0" b="0"/);
+assert.match(coverPic, /<a:srcRect l="25000" r="25000" t="0" b="0"/);
+assert.match(coverPic, /<a:alphaModFix amt="40000"/);
+assert.match(coverPic, /prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 12000"/);
+const partial = await buildPresentation(PptxGenJS, { slides: [{ elements: [
+  { elType: 'image', id: 'missing', x: 0, y: 0, width: 100, height: 100, prompt: 'unresolved' },
+  { ...square, id: 'remaining', x: 200, cornerRadius: 24 },
+] }] }, { strict: false, logger: { warn() {} } });
+assert.equal(partial.report.summary.failed, 1);
+const partialBytes = await sanitizePptxBuffer(await partial.pptx.write({ outputType: 'nodebuffer' }),
+  { warn() {} }, partial.compiledDeck, partial.report);
+assert.match(await (await JSZip.loadAsync(partialBytes)).file('ppt/slides/slide1.xml').async('string'), /prst="roundRect"/);
+assert.match(containPic, /prst="ellipse"/);
+const box = containPic.match(/<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"/);
+assert.deepEqual(box.slice(1).map(n => Math.round(Number(n) / 9525)), [300, 90, 200, 100]);
+assert.match(placedXml, /<a:lnSpc><a:spcPts val="2100"/);
+assert.match(placedXml, / spc="-30"/);
 expect('prst="star5"');
 expect('prst="hexagon"');
 expect('prst="star6"', 'shape-star points:6 → star6');
@@ -430,6 +461,15 @@ assert.equal(clusteredModel.stacked, false);
 const percentModel = chartModel({ ...stackInput, barGrouping: 'percentStacked' });
 assert.deepEqual(percentModel.yDomain, { min: 0, max: 100 }, '百分比堆叠的轴按定义固定 0–100');
 assert.equal(percentModel.percentStacked, true);
+const mixed = { ...stackInput, labels: ['A', 'B'], data: [{ values: [-3, 2] }, { values: [-7, -4] }] };
+assert.ok(chartModel({ ...mixed, barGrouping: 'stacked' }).yDomain.min <= -10);
+const percentOptions = grab({ ...mixed, elType: 'chart', width: 600, height: 350, barGrouping: 'percentStacked', valAxisMajorUnit: 25 })[0].opt;
+assert.deepEqual([percentOptions.valAxisMinVal, percentOptions.valAxisMaxVal, percentOptions.valAxisMajorUnit], [-1, 1, 0.25]);
+assert.equal(percentOptions.valAxisLabelFormatCode, '0%');
+const chartFrame = { ...mixed, elType: 'chart', width: 600, height: 350 };
+const largeLabels = grab({ ...chartFrame, catAxisLabelFontSize: 20 })[0].opt.layout;
+assert.ok(largeLabels.h < grab({ ...chartFrame, catAxisLabelFontSize: 8 })[0].opt.layout.h);
+assert.ok(largeLabels.y + largeLabels.h <= 1 - 48 / chartFrame.height);
 
 // 5f. OOXML 真值：选项必须真的写进原生图表
 const chartDeck = {

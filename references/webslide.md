@@ -23,7 +23,7 @@ WebSlide 用浏览器计算 HTML/CSS 布局，再把显式标记的叶子节点�
 </html>
 ```
 
-完整可运行示例见 `tests/fixture-webslide.html`（工程用例），成品展示见 `examples/南京埃斯顿深度研究报告-AI创意版.html`。
+协议用例见 `tests/fixture-webslide.html`。技能直接创作的成品可查看 `examples/coffee.deck.preview.html`。
 
 ## 标记协议
 
@@ -94,4 +94,4 @@ node tools/build_all.mjs deck.json -o output
 - `data-ppt` 使用表格中的已知值；未知类型或非法 `data-chart` JSON 会立即中止提取。
 - ID 必须在页内唯一；重复 `data-ppt-id` 会在严格校验中报错。
 - SVG 应自包含 fill/stroke/font，不依赖页面外部 CSS。
-- 图片圆角在普通 PPTX 图片中没有等价实现；若必须保留，先把圆角透明区域栅格化到图片本身。
+- 源稿中图片的统一 `cornerRadius` 可以导出为 PowerPoint 圆角图片。复杂裁切需另行检查。

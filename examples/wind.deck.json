@@ -1,0 +1,424 @@
+{
+  "dslVersion": 3,
+  "meta": {
+    "title": "岬湾海上风电场 · 6 月运维月报",
+    "author": "ppt-gen"
+  },
+  "theme": {
+    "extends": "clean-minimal",
+    "fontFamily": "Microsoft YaHei",
+    "background": "#F2F7F6",
+    "primary": "#003647",
+    "accent": "#64E3C0",
+    "text": "#042F3C",
+    "textSecondary": "#365867",
+    "accentText": "#006D68"
+  },
+  "styleClasses": {
+    "heading": {
+      "bold": true,
+      "lineHeight": 1.16
+    },
+    "metric": {
+      "fontFamily": "Arial",
+      "bold": true,
+      "lineHeight": 1.06
+    }
+  },
+  "slides": [
+    {
+      "id": "june",
+      "background": "#031F2B",
+      "notes": "汇报范围为示例风场全部 20 台机组。\nAI 生成示意图，海上风机与清晨的海面（wind-sea.jpg）。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "wind-sea",
+          "path": "wind-sea.jpg",
+          "altText": "海上风机与清晨的海面",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "site",
+          "text": "岬湾海上风电场",
+          "x": 73,
+          "y": 83,
+          "width": 630,
+          "height": 55,
+          "fontSize": 26,
+          "fill": "#79F2D1",
+          "verticalAlign": "middle",
+          "bold": true,
+          "letterSpacing": 3
+        },
+        {
+          "elType": "text",
+          "id": "report",
+          "text": "6 月运维月报",
+          "x": 67,
+          "y": 237,
+          "width": 704,
+          "height": 118,
+          "fontSize": 83,
+          "fill": "#F8FCFC",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "subject",
+          "text": "机组可利用率与停机分析",
+          "x": 73,
+          "y": 390,
+          "width": 600,
+          "height": 64,
+          "fontSize": 32,
+          "fill": "#F8FCFC",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "disclosure",
+          "text": "虚构项目，数据用于演示",
+          "x": 75,
+          "y": 613,
+          "width": 464,
+          "height": 41,
+          "fontSize": 19,
+          "fill": "#C5DADB",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "background": "#F2F7F6",
+      "notes": "6 月 20 台机组共有 14,400 个日历小时，其中 216 小时停机。本月目标为 98%。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "finding",
+          "text": "机组可利用率连续三个月回升",
+          "x": 65,
+          "y": 53,
+          "width": 1165,
+          "height": 85,
+          "fontSize": 54,
+          "fill": "#042F3C",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "period",
+          "text": "上半年机组可利用率（%）",
+          "x": 71,
+          "y": 191,
+          "width": 695,
+          "height": 45,
+          "fontSize": 23,
+          "fill": "#365867",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "chart",
+          "id": "availability-trend",
+          "chartType": "line",
+          "x": 61,
+          "y": 264,
+          "width": 718,
+          "height": 317,
+          "labels": [
+            "1 月",
+            "2 月",
+            "3 月",
+            "4 月",
+            "5 月",
+            "6 月"
+          ],
+          "data": [
+            {
+              "name": "机组可利用率（%）",
+              "values": [
+                96.8,
+                96.4,
+                95.2,
+                96.1,
+                97.3,
+                98.5
+              ]
+            }
+          ],
+          "chartColors": [
+            "#006D68"
+          ],
+          "showValue": true,
+          "valAxisHidden": false,
+          "valAxisMinVal": 94,
+          "valAxisMaxVal": 100,
+          "valAxisMajorUnit": 2,
+          "lineSize": 3,
+          "lineDataSymbolSize": 8,
+          "valGridLine": {
+            "style": "solid",
+            "color": "#C6D9D6",
+            "size": 1
+          },
+          "catAxisLabelColor": "#365867",
+          "valAxisLabelColor": "#365867",
+          "catAxisLabelFontSize": 14,
+          "valAxisLabelFontSize": 13,
+          "dataLabelFontSize": 13,
+          "dataLabelColor": "#042F3C",
+          "dataLabelFontBold": true,
+          "catAxisLineColor": "#9AB1B4"
+        },
+        {
+          "elType": "text",
+          "id": "latest",
+          "text": "6 月可利用率",
+          "x": 837,
+          "y": 191,
+          "width": 365,
+          "height": 45,
+          "fontSize": 24,
+          "fill": "#365867",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "rate",
+          "text": "98.5%",
+          "x": 831,
+          "y": 262,
+          "width": 402,
+          "height": 126,
+          "fontSize": 99,
+          "fill": "#006D68",
+          "verticalAlign": "middle",
+          "styleClass": "metric"
+        },
+        {
+          "elType": "text",
+          "id": "comparison",
+          "text": "比 5 月提高 1.2 个百分点，\n高于本月目标 0.5 个百分点。",
+          "x": 839,
+          "y": 441,
+          "width": 409,
+          "height": 118,
+          "fontSize": 24,
+          "fill": "#042F3C",
+          "verticalAlign": "middle",
+          "lineHeight": 1.65
+        },
+        {
+          "elType": "text",
+          "id": "basis",
+          "text": "模拟数据。可利用率按全部机组可运行小时数除以总日历小时数计算。",
+          "x": 70,
+          "y": 635,
+          "width": 1140,
+          "height": 40,
+          "fontSize": 18,
+          "fill": "#365867",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "losses",
+      "background": "#F8FCFC",
+      "notes": "等待时长占全部停机时长的 66.7%。表中各项均四舍五入至一位小数。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "等船和等备件占了三分之二的停机时间",
+          "x": 65,
+          "y": 55,
+          "width": 1160,
+          "height": 81,
+          "fontSize": 48,
+          "fill": "#042F3C",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "number",
+          "text": "144",
+          "x": 58,
+          "y": 211,
+          "width": 381,
+          "height": 159,
+          "fontSize": 126,
+          "fill": "#006D68",
+          "verticalAlign": "middle",
+          "styleClass": "metric"
+        },
+        {
+          "elType": "text",
+          "id": "unit",
+          "text": "小时",
+          "x": 70,
+          "y": 391,
+          "width": 361,
+          "height": 59,
+          "fontSize": 32,
+          "fill": "#042F3C",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "impact",
+          "text": "6 月共停机 216 小时，\n其中 144 小时花在等待上。",
+          "x": 70,
+          "y": 483,
+          "width": 440,
+          "height": 99,
+          "fontSize": 24,
+          "fill": "#365867",
+          "verticalAlign": "middle",
+          "lineHeight": 1.6
+        },
+        {
+          "elType": "table",
+          "id": "loss-hours",
+          "x": 516,
+          "y": 198,
+          "width": 690,
+          "height": 368,
+          "align": "center",
+          "fontSize": 23,
+          "header": {
+            "enabled": true,
+            "fill": "#042F3C",
+            "color": "#F8FCFC"
+          },
+          "color": "#042F3C",
+          "borderColor": "#C7DBDB",
+          "stripeColor": "#E4F1EF",
+          "rows": [
+            [
+              "停机原因",
+              "机组小时数",
+              "占比"
+            ],
+            [
+              "等待船舶",
+              "90",
+              "41.7%"
+            ],
+            [
+              "等待备件",
+              "54",
+              "25.0%"
+            ],
+            [
+              "现场检修",
+              "48",
+              "22.2%"
+            ],
+            [
+              "计划保养",
+              "24",
+              "11.1%"
+            ]
+          ]
+        },
+        {
+          "elType": "text",
+          "id": "basis",
+          "text": "模拟数据。每台机组每停机一小时计入一项原因，同一时段不重复统计。",
+          "x": 70,
+          "y": 635,
+          "width": 1140,
+          "height": 40,
+          "fontSize": 18,
+          "fill": "#365867",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "background": "#042F3C",
+      "notes": "虚构行动计划。月底核对等待船舶和等待备件两类停机时长之和。\nAI 生成示意图，运维船靠近海上风机基础（wind-boat.jpg）。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "wind-boat",
+          "path": "wind-boat.jpg",
+          "altText": "运维船靠近海上风机基础",
+          "x": 0,
+          "y": 0,
+          "width": 589,
+          "height": 720,
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "month",
+          "text": "7 月运维计划",
+          "x": 660,
+          "y": 62,
+          "width": 526,
+          "height": 52,
+          "fontSize": 25,
+          "fill": "#79F2D1",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "action",
+          "text": "把等待时间压到\n120 小时以内",
+          "x": 655,
+          "y": 157,
+          "width": 571,
+          "height": 160,
+          "fontSize": 61,
+          "fill": "#F8FCFC",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "plan-boat",
+          "text": "调度组每周核对下一周的船期，\n提前合并同一海域的检修任务。",
+          "x": 661,
+          "y": 376,
+          "width": 547,
+          "height": 102,
+          "fontSize": 25,
+          "fill": "#F8FCFC",
+          "verticalAlign": "middle",
+          "lineHeight": 1.55
+        },
+        {
+          "elType": "text",
+          "id": "plan-stock",
+          "text": "仓储组在月初盘点常用备件，\n每周五汇总缺货和补货时间。",
+          "x": 661,
+          "y": 510,
+          "width": 545,
+          "height": 103,
+          "fontSize": 25,
+          "fill": "#F8FCFC",
+          "verticalAlign": "middle",
+          "lineHeight": 1.55
+        }
+      ]
+    }
+  ]
+}

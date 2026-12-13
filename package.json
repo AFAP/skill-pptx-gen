@@ -1,7 +1,7 @@
 {
   "name": "ppt-gen",
-  "version": "2.4.0",
-  "description": "AI Creative DSL/WebSlide/Compact → 统一 PPT-DSL → Konva 预览与可编辑 PPTX",
+  "version": "2.5.0",
+  "description": "PPT 生成器，从同一份源稿生成可改字的网页预览和可编辑 PPTX",
   "type": "module",
   "private": true,
   "engines": {
@@ -21,6 +21,7 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "image-size": "^1.2.1",
     "jszip": "^3.10.1",
     "pptxgenjs": "4.0.1"
   },

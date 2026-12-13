@@ -67,9 +67,9 @@ if (args.validate) {
 }
 
 try {
-  const { pptx, report } = await buildPresentation(PptxGenJS, deck, { prefetch: args.prefetch, baseDir, strict: args.strict });
+  const { pptx, report, compiledDeck } = await buildPresentation(PptxGenJS, deck, { prefetch: args.prefetch, baseDir, strict: args.strict });
   let data = await pptx.write({ outputType: 'nodebuffer' });
-  data = await sanitizePptxBuffer(data); // 修复 OOXML 结构；无效媒体会中止，不替换为空白图
+  data = await sanitizePptxBuffer(data, console, compiledDeck, report);
   await writeFile(outputPath, data);
   await writeFile(reportPath, JSON.stringify(report, null, 2), 'utf-8');
   const slideCount = (deck.slides || []).length;

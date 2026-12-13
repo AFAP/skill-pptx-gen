@@ -5,8 +5,7 @@
  * 生成的 HTML 内嵌：Konva + 预览核心 + pptxgenjs + **共享转换层**（core/dsl-to-pptx.mjs
  * 与 Node 端 build_pptx.mjs 是同一份实现，内联进页面——从根上消除"预览导出 ≠ CLI 导出"）。
  *
- * 预览页能力：缩放（不重建 Stage）、双击有明确源路径的文本就地编辑（回写原始 deck）、
- * 导出修改后的 deck.json（保留主题令牌）、浏览器端导出 PPTX。
+ * 预览页支持跳页、缩放、逐页改稿意见、文本回写与 PPTX 导出。
  *
  * 用法：node tools/make_preview.mjs deck.json [-o preview.html] [--no-edit] [--scale 0.75] [--embed-images]
  */
@@ -70,7 +69,9 @@ const konvaSrc = safeJs(await readFile(resolve(SKILL_DIR, 'assets/konva.10.0.12.
 const pptxgenSrc = safeJs(await readFile(resolve(SKILL_DIR, 'assets/pptxgen.4.0.1.js'), 'utf-8'));
 const jszipSrc = safeJs(await readFile(resolve(SKILL_DIR, 'node_modules/jszip/dist/jszip.min.js'), 'utf-8'));
 const previewCoreSrc = safeJs(await readFile(resolve(SKILL_DIR, 'core/ppt-preview-core.js'), 'utf-8'));
-const runtimeSrc = safeJs(await browserBundle(SKILL_DIR, ['core/source-edit.mjs', 'core/presentation.mjs', 'core/pptx-sanitize.mjs']));
+const runtimeSrc = safeJs(await browserBundle(SKILL_DIR, [
+  'core/source-edit.mjs', 'core/presentation.mjs', 'core/pptx-sanitize.mjs', 'core/preview-review.mjs',
+]));
 
 const deckJson = JSON.stringify(resolved).replace(/<\//g, '<\\/');
 const deckRawJson = JSON.stringify(deck).replace(/<\//g, '<\\/');
@@ -85,49 +86,98 @@ const html = `<!DOCTYPE html>
 <title>${title} - 预览</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #525659; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; }
+  body { background: #4d5553; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; }
   .toolbar {
-    position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 100;
-    display: flex; align-items: center; gap: 12px; padding: 0 16px;
-    background: rgba(32,33,36,0.95); color: #e8eaed; backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 100;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px;
+    background: #222a28; color: #f1f4f2;
   }
-  .toolbar .title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .toolbar button {
-    padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px;
-    background: #3c4043; color: #e8eaed;
+  .toolbar .title {
+    min-width: 0; flex: 1 1 150px; font-size: 14px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .toolbar button:hover { background: #4a4e51; }
-  .toolbar button.primary { background: #0B57D0; }
-  .toolbar button.primary:hover { background: #1b66d8; }
-  .toolbar .hint { font-size: 12px; color: #9aa0a6; }
-  #app { padding: 64px 0 40px; }
+  .toolbar button, .toolbar select {
+    min-height: 34px; padding: 5px 10px; border: 1px solid #54635e; border-radius: 6px;
+    font: inherit; font-size: 13px; background: #36423e; color: #f1f4f2;
+  }
+  .toolbar button:not(:disabled), .toolbar select:not(:disabled) { cursor: pointer; }
+  .toolbar button:hover:not(:disabled) { background: #465650; }
+  .toolbar button.primary { background: #b8decd; color: #152b22; border-color: #b8decd; }
+  .toolbar button.primary:hover:not(:disabled) { background: #d2efe2; }
+  .toolbar button:disabled, .toolbar select:disabled { opacity: 0.55; }
+  .toolbar select { width: 220px; max-width: 100%; text-overflow: ellipsis; }
+  .toolbar .zoom { display: flex; gap: 4px; }
+  .preview-hint { padding: 10px 16px 0; text-align: center; font-size: 13px; color: #e4ece8; }
+  #app { overflow-x: auto; padding: 0 0 32px; }
+  .slide-review {
+    width: min(880px, calc(100% - 32px)); margin: 0 auto 24px;
+    background: #f5f7f6; color: #233930; border-radius: 7px; font-size: 13px;
+  }
+  .slide-review summary { padding: 10px 12px; cursor: pointer; }
+  .slide-review .page-label {
+    display: inline-block; max-width: calc(100% - 95px); overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom;
+  }
+  .review-action { float: right; color: #2b604d; }
+  .slide-review textarea, #review-dialog textarea {
+    display: block; padding: 8px 10px; border: 1px solid #9aaea6; border-radius: 5px;
+    font: inherit; color: #233930; background: #fff; resize: vertical; line-height: 1.5;
+  }
+  .slide-review textarea { width: calc(100% - 24px); margin: 0 12px 12px; }
+  .slide-review[open] { display: flow-root; }
+  #review-dialog {
+    width: min(560px, calc(100% - 32px)); margin: auto; padding: 20px; border: none;
+    border-radius: 10px; background: #f5f7f6; color: #233930;
+  }
+  #review-dialog::backdrop { background: #152b2288; }
+  #review-dialog form { display: grid; gap: 10px; }
+  #review-dialog label { font-weight: 600; }
+  #review-dialog p { font-size: 13px; color: #435b50; }
+  #review-dialog button { justify-self: end; padding: 6px 12px; font: inherit; cursor: pointer; }
+  @media (max-width: 760px) {
+    .toolbar .title { flex-basis: 100%; }
+    .toolbar select { width: 175px; }
+  }
 </style>
 </head>
 <body>
-<div class="toolbar">
+<header class="toolbar">
   <span class="title">${title}</span>
-  <span class="hint">${(deck.slides || []).length} 页${args.editable ? ' · 双击可回写文本进行编辑' : ''}</span>
-  <button onclick="zoomOut()">−</button>
-  <button onclick="zoomIn()">＋</button>
-  <button onclick="zoomFit()">适应宽度</button>
+  <select id="page-picker" aria-label="跳到页面" disabled hidden><option value="">跳到页面</option></select>
+  <div class="zoom" role="group" aria-label="预览缩放">
+    <button onclick="zoomOut()" aria-label="缩小">−</button>
+    <button onclick="zoomIn()" aria-label="放大">＋</button>
+    <button onclick="zoomFit()">适应宽度</button>
+  </div>
+  <button id="copy-review" disabled>复制改稿清单</button>
   <button id="btn-deck" onclick="exportDeck()" style="display:none">导出 deck.json</button>
-  <button class="primary" onclick="exportPptx()">导出 PPTX</button>
-</div>
-<div id="app"></div>
+  <button class="primary" onclick="exportPptx()" disabled>导出 PPTX</button>
+</header>
+<p class="preview-hint">${args.editable ? '双击可编辑的文字即可修改。' : ''}每页下方可写改稿意见。</p>
+<main id="app" aria-label="幻灯片预览"></main>
+<dialog id="review-dialog" aria-labelledby="review-copy-label">
+  <form method="dialog">
+    <label id="review-copy-label" for="review-copy-text">改稿清单</label>
+    <textarea id="review-copy-text" rows="8" readonly></textarea>
+    <p>复制这段文字，发回对话继续修改。</p>
+    <button>关闭</button>
+  </form>
+</dialog>
 <script>${konvaSrc}</script>
 <script>${pptxgenSrc}</script>
 <script>${jszipSrc}</script>
 <script>${previewCoreSrc}</script>
 <script>${runtimeSrc}</script>
 <script>
-const { resolveTheme, chartModel } = __pptModules['core/dsl-to-pptx.mjs'];
+const { resolveTheme, chartModel, imagePlacement } = __pptModules['core/dsl-to-pptx.mjs'];
 const { pointsToSvgPath } = __pptModules['core/connectors.mjs'];
 // 预览核心（独立 <script>）通过全局词法作用域读取这些名字：
 // 图表选项归一化与数字格式化只有一份实现（core/chart-options.mjs），预览不另写一份。
-const { formatNumber, normalizeChartOptions } = __pptModules['core/chart-options.mjs'];
+const { formatNumber, normalizeChartOptions, chartLayout } = __pptModules['core/chart-options.mjs'];
 const { editDeckText } = __pptModules['core/source-edit.mjs'];
 const { presentationFromScene } = __pptModules['core/presentation.mjs'];
 const { sanitizePptxData } = __pptModules['core/pptx-sanitize.mjs'];
+const { createPreviewReview } = __pptModules['core/preview-review.mjs'];
 let DECK = ${deckJson};
 let DECK_RAW = ${deckRawJson};
 let THEME = resolveTheme(DECK.theme);
@@ -135,6 +185,13 @@ let stages = [];
 let currentScale = ${args.scale || 'null'};
 let editCount = 0;
 let previewDiagnostics = [];
+const review = createPreviewReview({
+  toolbar: document.querySelector('.toolbar'),
+  picker: document.getElementById('page-picker'),
+  copyButton: document.getElementById('copy-review'),
+  dialog: document.getElementById('review-dialog'),
+  copyText: document.getElementById('review-copy-text'),
+});
 
 // 双击文本编辑 → 同时回写解析稿（PPTX 导出用）与原始稿（deck.json 导出用）
 async function onTextEdit(node, newText) {
@@ -163,9 +220,8 @@ function exportDeck() {
 }
 
 function fitScale() {
-  const w = window.innerWidth || document.documentElement.clientWidth || 1344;
-    if (w < 320) return 1;
-    return Math.max(0.2, Math.min(1, (w - 64) / PptPreview.PPT_WIDTH));
+  const w = document.getElementById('app').clientWidth;
+  return Math.max(0.1, Math.min(1, (w - 32) / PptPreview.PPT_WIDTH));
 }
 async function render() {
   const scroll = window.scrollY;
@@ -181,6 +237,7 @@ async function render() {
     onDiagnostic: diagnostic => previewDiagnostics.push(diagnostic),
     onTextEdit,
   });
+  review.mount(DECK.slides, stages);
   window.scrollTo(0, scroll);
 }
 function zoomIn() { currentScale = Math.min(2, (currentScale || fitScale()) + 0.1); PptPreview.applyZoom(stages, currentScale); }
@@ -194,7 +251,7 @@ async function exportPptx() {
   try {
     const { pptx } = presentationFromScene(PptxGenJS, DECK, THEME);
     const raw = await pptx.write({ outputType: 'arraybuffer' });
-    const sanitized = await sanitizePptxData(JSZip, raw, { outputType: 'blob' });
+    const sanitized = await sanitizePptxData(JSZip, raw, { outputType: 'blob', deck: DECK });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(sanitized.data);
     a.download = (DECK.meta?.title || 'presentation') + '.pptx';
@@ -208,8 +265,9 @@ async function exportPptx() {
 }
 
 window.addEventListener('resize', () => { if (currentScale === null && stages.length) { zoomFit(); } });
-window.PPT_PREVIEW_READY = render().catch(error => {
-  document.querySelector('.toolbar button.primary').disabled = true;
+window.PPT_PREVIEW_READY = render().then(() => {
+  document.querySelector('.toolbar button.primary').disabled = false;
+}).catch(error => {
   const notice = document.createElement('pre');
   notice.textContent = '预览失败，导出已停用：' + error.message;
   document.getElementById('app').prepend(notice);

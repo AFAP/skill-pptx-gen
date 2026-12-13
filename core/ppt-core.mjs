@@ -3,6 +3,7 @@
  * 本文件只包含 Node 专有能力：图片/背景预取（fs/fetch → base64 data URI）、体积守卫、构建编排。
  */
 
+import { imageSize } from 'image-size';
 export * from './dsl-to-pptx.mjs';
 
 import { readFile } from 'node:fs/promises';
@@ -24,8 +25,8 @@ const MAX_IMAGE_MB = 5; // 单图体积守卫：超出告警（防止 pptx 静�
  *    否则 PowerPoint 直接拒绝打开整个文件
  * 3. <p:pic> 元素内部带缩进空白文本节点——OOXML 严格序列不允许，PowerPoint 拒绝加载
  */
-export async function sanitizePptxBuffer(buffer, logger = console) {
-  return (await sanitizePptxData(JSZip, buffer, { outputType: 'nodebuffer', logger })).data;
+export async function sanitizePptxBuffer(buffer, logger = console, deck, report) {
+  return (await sanitizePptxData(JSZip, buffer, { outputType: 'nodebuffer', logger, deck, report })).data;
 }
 
 async function fetchAsDataUri(src, baseDir) {
@@ -51,14 +52,22 @@ async function fetchAsDataUri(src, baseDir) {
 export async function prefetchImages(deck, { baseDir = '', logger = console, svgMode = 'node' } = {}) {
   const tasks = [];
   const attach = async (el, src) => {
-    if (!src || typeof src !== 'string' || src.startsWith('data:')) return;
+    if (!src || typeof src !== 'string') return;
     if (parseColor(src)) return; // 是颜色值而非图片
     try {
-      const { buf, mime } = await fetchAsDataUri(src, baseDir);
+      const inline = src.startsWith('data:');
+      const { buf, mime } = inline
+        ? { buf: Buffer.from(src.slice(src.indexOf(',') + 1), 'base64') }
+        : await fetchAsDataUri(src, baseDir);
       if (buf.length > MAX_IMAGE_MB * 1024 * 1024) {
         logger.warn(`[image] ${src.slice(0, 80)} 体积 ${(buf.length / 1048576).toFixed(1)}MB 超过 ${MAX_IMAGE_MB}MB，建议压缩`);
       }
-      el._data = `data:${mime};base64,${buf.toString('base64')}`;
+      // PptxGenJS 4 treats w/h as the source aspect ratio. Keep the actual
+      // dimensions alongside the bytes, including when the frame is edited.
+      const { width, height, orientation } = imageSize(buf);
+      if (!width || !height) throw new Error('无法读取图片尺寸');
+      el._imageSize = orientation >= 5 && orientation <= 8 ? { width: height, height: width } : { width, height };
+      if (!inline) el._data = `data:${mime};base64,${buf.toString('base64')}`;
     } catch (err) {
       logger.warn(`[image] ${src.slice(0, 80)} → ${err.message}（已记录为转换失败）`);
       el._error = err.message;
@@ -82,8 +91,8 @@ export async function prefetchImages(deck, { baseDir = '', logger = console, svg
 
   for (const slide of deck.slides || []) {
     for (const el of slide.elements || []) {
-      if (el.elType === 'image' && !el._data && (el.path || el.url)) {
-        tasks.push(attach(el, el.path || el.url));
+      if (el.elType === 'image') {
+        tasks.push(attach(el, el._data || el.data || el.path || el.url));
       } else if (el.elType === 'image-svg' && el.svgXml && rasterizeSvg) {
         tasks.push(
           rasterizeSvg(el.svgXml, el.width, el.height)
@@ -100,6 +109,7 @@ export async function prefetchImages(deck, { baseDir = '', logger = console, svg
       slide._backgroundSource = slide.background;
       slide._backgroundMedia = true;
       tasks.push(attach(carrier, slide.background).then(() => {
+        slide._backgroundSize = carrier._imageSize;
         if (carrier._data) slide.background = carrier._data;
         if (carrier._error) slide._backgroundError = carrier._error;
       }));

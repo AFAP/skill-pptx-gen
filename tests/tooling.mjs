@@ -34,6 +34,7 @@ try {
   assert.ok(contents.has('tools/browser.mjs'));
   assert.ok(contents.has('tools/browser-bundle.mjs'));
   assert.ok(contents.has('tools/environment.mjs'));
+  assert.ok(contents.has('tools/check_powerpoint.ps1'));
   const packaged = JSON.parse(contents.get('package.json'));
   assert.equal(packaged.version, manifest.version);
   assert.ok(packaged.scripts.doctor);
@@ -89,7 +90,7 @@ try {
     const failure = await expectFailure([join(clean, 'tools/doctor.mjs'), '--json', '--require-svg']);
     const diagnosed = JSON.parse(failure.stdout);
     assert.equal(diagnosed.ok, false);
-    for (const id of ['jszip', 'pptxgenjs', 'svg']) assert.equal(diagnosed.checks.find(check => check.id === id).status, 'error', `${id}: missing dependency must be explicit`);
+    for (const id of ['jszip', 'pptxgenjs', 'image-size', 'svg']) assert.equal(diagnosed.checks.find(check => check.id === id).status, 'error', `${id}: missing dependency must be explicit`);
 
     const missing = join(temp, 'missing-parent', 'missing.zip');
     await expectFailure([join(root, 'tools/verify_package.mjs'), missing]);

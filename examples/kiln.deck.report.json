@@ -1,0 +1,166 @@
+{
+  "mode": "strict",
+  "slides": [
+    {
+      "slide": 1,
+      "id": "moon-flask",
+      "elements": [
+        {
+          "id": "kiln-vase",
+          "type": "image",
+          "originPath": "/slides/0/elements/0",
+          "status": "rasterized"
+        },
+        {
+          "id": "exhibition",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/1/text",
+          "originPath": "/slides/0/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "sky",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/2/text",
+          "originPath": "/slides/0/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/3/text",
+          "originPath": "/slides/0/elements/3",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "id": "clay",
+      "elements": [
+        {
+          "id": "kiln-studio",
+          "type": "image",
+          "originPath": "/slides/1/elements/0",
+          "status": "rasterized"
+        },
+        {
+          "id": "chapter",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/1/text",
+          "originPath": "/slides/1/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "touch",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/2/text",
+          "originPath": "/slides/1/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "motion",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/3/text",
+          "originPath": "/slides/1/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "lip",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/4/text",
+          "originPath": "/slides/1/elements/4",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "id": "glaze",
+      "elements": [
+        {
+          "id": "chapter",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/0/text",
+          "originPath": "/slides/2/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "edge",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/1/text",
+          "originPath": "/slides/2/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "compare",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/2/text",
+          "originPath": "/slides/2/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "prompt",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/3/text",
+          "originPath": "/slides/2/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "kiln-detail",
+          "type": "image",
+          "originPath": "/slides/2/elements/4",
+          "status": "rasterized"
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "id": "observation",
+      "elements": [
+        {
+          "id": "chapter",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/0/text",
+          "originPath": "/slides/3/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "question",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/1/text",
+          "originPath": "/slides/3/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "invitation",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/2/text",
+          "originPath": "/slides/3/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "instruction",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/3/text",
+          "originPath": "/slides/3/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "followup",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/4/text",
+          "originPath": "/slides/3/elements/4",
+          "status": "editable"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "editable": 16,
+    "rasterized": 3,
+    "skipped": 0,
+    "failed": 0
+  }
+}

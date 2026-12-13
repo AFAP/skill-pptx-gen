@@ -134,11 +134,8 @@ export const FIELD_CAPABILITIES = {
 
   /* ---- 图片 ---- */
   sizing: { elements: ['image'], ...BOTH },
-  rounding: { elements: ['image'], ...PPTX('PPTX 的 rounding 是椭圆裁切，预览按直角图片绘制') },
-  cornerRadius: {
-    elements: ['image'],
-    ...PREVIEW('PPTX 不支持普通图片圆角：请先把圆角栅格化到图片本身'),
-  },
+  rounding: { elements: ['image'], ...BOTH },
+  cornerRadius: { elements: ['image'], ...BOTH },
   transparency: { elements: ['image'], ...BOTH },
   prompt: { elements: ['image'], ...PPTX('生图提示词本身不出现在 PPTX 中', 'metadata') },
 
@@ -151,7 +148,7 @@ export const FIELD_CAPABILITIES = {
   chartType: { elements: ['chart'], ...BOTH },
   header: { elements: ['table'], ...BOTH },
   stripeColor: { elements: ['table'], ...BOTH },
-  borderColor: { elements: ['table'], ...BOTH, note: '显式设置时导出为 PPT 原生单元格边框；未设置时两端各自使用默认边框色（预览 #E2E8F0 / PPTX 666666）' },
+  borderColor: { elements: ['table'], ...BOTH, note: '显式设置时导出为 PPT 原生单元格边框；未设置时两端默认 #E2E8F0' },
   rows: { elements: ['table'], ...BOTH },
 
   /* ---- 图表选项（键名与 PptxGenJS IChartOpts 同名，白名单见 core/chart-options.mjs） ---- */

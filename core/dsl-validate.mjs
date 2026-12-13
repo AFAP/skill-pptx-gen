@@ -418,7 +418,7 @@ export function validateDeck(deck, opts = {}) {
 
       // 几何检查（line/arrow/curve 用 pointArr，跳过矩形检查）
       // 绑定必须先展开：编译后这里只剩字面量，所以断言的是“展开后仍不是数字”。
-      const geometryKeys = ['x', 'y', 'width', 'height', 'radius', 'rotation', 'opacity', 'fontSize', 'lineHeight', 'padding', 'strokeWidth', 'lineWidth'];
+      const geometryKeys = ['x', 'y', 'width', 'height', 'radius', 'rotation', 'opacity', 'fontSize', 'lineHeight', 'letterSpacing', 'padding', 'strokeWidth', 'lineWidth', 'cornerRadius'];
       const numeralKeys = new Set();          // 已给出且是有效数值的字段
       for (const key of geometryKeys) {
         if (el[key] == null) continue;
@@ -432,6 +432,7 @@ export function validateDeck(deck, opts = {}) {
       }
       if (el.opacity != null && Number.isFinite(el.opacity) && (el.opacity < 0 || el.opacity > 1)) errors.push(`${at}: opacity 必须在 0–1 之间`);
       if (el.fontSize != null && Number.isFinite(el.fontSize) && el.fontSize <= 0) errors.push(`${at}: fontSize 必须 > 0`);
+      if (el.cornerRadius < 0) errors.push(`${at}: cornerRadius 不能为负数`);
       if (el.lineHeight != null && Number.isFinite(el.lineHeight) && el.lineHeight <= 0) errors.push(`${at}: lineHeight 必须 > 0`);
       if (!el.allowOverflow && !['shape-line', 'shape-arrow', 'curve-quadratic'].includes(el.elType)) {
         const x = el.x ?? 0, y = el.y ?? 0, w = el.width ?? 0, h = el.height ?? 0;

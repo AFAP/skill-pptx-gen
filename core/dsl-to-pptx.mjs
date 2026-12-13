@@ -11,7 +11,7 @@
 
 import { buildShape, isShapeElement, resolveShape } from './shape-geometry.mjs';
 import { resolveDash, resolveArrowHead, resolveWrap, DEFAULT_LINE_COLOR, LINE_ELEMENT_TYPES } from './style-map.mjs';
-import { normalizeChartOptions } from './chart-options.mjs';
+import { normalizeChartOptions, chartLayout } from './chart-options.mjs';
 
 export const PPT_WIDTH = 1280;
 export const PPT_HEIGHT = 720;
@@ -354,14 +354,16 @@ export function chartModel(elop) {
   const percentStacked = stacked && grouping === 'percentStacked';
   const nativeData = series.map(s => ({ name: s.name, labels, values: s.values }));
   if (percentStacked) {
-    // 百分比堆叠的坐标轴按定义固定为 0–100，不加 8% 余量，两端因此一致
-    return { type, series, labels, nativeData, stacked, percentStacked, grouping, yDomain: { min: 0, max: 100 } };
+    const yDomain = { min: values.some(v => v < 0) ? -100 : 0, max: values.some(v => v > 0) || values.every(v => v === 0) ? 100 : 0 };
+    return { type, series, labels, nativeData, stacked, percentStacked, grouping, yDomain };
   }
   let domainValues = values;
   if (stacked) {
-    const n = series[0].values.length;
-    domainValues = Array.from({ length: n }, (_, i) =>
-      series.reduce((a, s) => a + Math.max(0, Number(s.values[i]) || 0), 0));
+    // Excel stacks gains above zero and losses below it, even in one category.
+    domainValues = labels.flatMap((_, i) => [
+      series.reduce((a, s) => a + Math.max(0, s.values[i]), 0),
+      series.reduce((a, s) => a + Math.min(0, s.values[i]), 0),
+    ]);
   }
   return {
     type, series, labels, nativeData, stacked, percentStacked, grouping,
@@ -376,6 +378,29 @@ function combinedTransparency(color, opacity = 1) {
 function clamp01(v) {
   const n = Number(v);
   return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+}
+
+/** Final canvas frame plus an optional fractional crop in original-image coordinates. */
+export function imagePlacement(el, source = el._imageSize) {
+  const { x = 0, y = 0, width, height } = el;
+  const frame = { x, y, width, height };
+  const mode = imageSizing(el.sizing);
+  if (mode === 'crop') {
+    const spec = el.sizing;
+    if (!(spec.width > 0 && spec.height > 0)) throw new Error('image sizing.crop 需要 width/height（相对源图的 0–1 比例）');
+    const left = clamp01(spec.x), top = clamp01(spec.y);
+    const w = Math.min(clamp01(spec.width), 1 - left), h = Math.min(clamp01(spec.height), 1 - top);
+    if (!w || !h) throw new Error('image sizing.crop 裁剪区域为空');
+    return { ...frame, crop: { x: left, y: top, width: w, height: h } };
+  }
+  if (!(source?.width > 0 && source.height > 0)) return frame;
+  const ratio = (width / height) / (source.width / source.height);
+  if (mode === 'contain') {
+    const w = width * Math.min(1, 1 / ratio), h = height * Math.min(1, ratio);
+    return { x: x + (width - w) / 2, y: y + (height - h) / 2, width: w, height: h };
+  }
+  const w = Math.min(1, ratio), h = Math.min(1, 1 / ratio);
+  return { ...frame, crop: { x: (1 - w) / 2, y: (1 - h) / 2, width: w, height: h } };
 }
 
 function convertShadow(elop) {
@@ -522,8 +547,10 @@ function textOptions(elop, theme) {
   const valignMap = { top: 'top', middle: 'middle', center: 'middle', bottom: 'bottom' };
   const v = elop.verticalAlign ?? elop.valign;
   if (v && valignMap[v]) opt.valign = valignMap[v];
-  if (typeof elop.lineHeight === 'number') opt.lineSpacingMultiple = Math.min(3, Math.max(0.5, elop.lineHeight));
-  if (typeof elop.letterSpacing === 'number') opt.charSpacing = Math.max(0, Math.round(elop.letterSpacing * fontScale));
+  // PowerPoint multiplies the font's *natural* leading, not the em size.
+  // An absolute line advance matches Konva even when fallback fonts differ.
+  if (elop.lineHeight > 0) opt.lineSpacing = Number((opt.fontSize * elop.lineHeight).toFixed(2));
+  if (typeof elop.letterSpacing === 'number') opt.charSpacing = pxToPt(elop.letterSpacing);
   if (elop.underline) opt.underline = { style: 'sng' };
   // 删除线：PPT 原生支持（过去只在预览实现，属单向渲染）
   const strike = elop.strike ?? elop.strikethrough;
@@ -624,37 +651,21 @@ export function applyElement(pptx, slide, elop, theme) {
     slide.addText(String(elop.text ?? ''), textOptions(elop, theme));
   } else if (t === 'image') {
     const opt = baseOptions(elop);
-    opt.transparency = elop.transparency != null
-      ? Math.min(100, Math.max(0, elop.transparency))
-      : combinedTransparency(null, elop.opacity);
-    if (elop._data) opt.data = elop._data;
-      else if (elop.data) opt.data = elop.data; // 直接内嵌 data URI（预览/校验器同样支持）
-    else if (elop.path || elop.url) opt.path = elop.path || elop.url; // 兜底：未预取时让 pptxgenjs 自行处理
+    opt.transparency = combinedTransparency({ transparency: Math.min(100, Math.max(0, elop.transparency ?? 0)) }, elop.opacity);
+    if (elop._data || elop.data) opt.data = elop._data || elop.data;
+    else if (elop.path || elop.url) opt.path = elop.path || elop.url;
     else throw new Error('image 缺少 path/url/data');
-    // 默认 cover 裁满（与 Konva 预览一致），contain 完整容纳，crop 按源图像素精确裁切。
-    // 兼容 `sizing:"contain"` 与 `sizing:{type:"contain"}` 两种写法（见 layouts.mjs imageSizing）
-    const sizingType = imageSizing(elop.sizing);
-    const sizingSpec = elop.sizing && typeof elop.sizing === 'object' ? elop.sizing : {};
-    if (sizingType === 'crop') {
-      // 裁剪框用 0–1 比例表达（相对源图）。原因：pptxgenjs 在 Node 下拿不到图片自然尺寸
-      // （其 getSizeFromImage 未启用），crop 的 x/y/w/h 实际以**图片框**英寸尺寸为参照换算
-      // srcRect 百分比；比例表达与图片框相乘后，两端裁切的是同一块区域，且无需知道图片像素数。
-      if (!(sizingSpec.width > 0) || !(sizingSpec.height > 0)) {
-        throw new Error('image sizing.crop 需要 width/height（相对源图的 0–1 比例）');
-      }
-      const fx = clamp01(sizingSpec.x ?? 0), fy = clamp01(sizingSpec.y ?? 0);
-      const fw = Math.min(clamp01(sizingSpec.width), 1 - fx);
-      const fh = Math.min(clamp01(sizingSpec.height), 1 - fy);
-      opt.sizing = {
-        type: 'crop',
-        x: pxToInch((elop.width || 0) * fx),
-        y: pxToInch((elop.height || 0) * fy),
-        w: pxToInch((elop.width || 0) * fw),
-        h: pxToInch((elop.height || 0) * fh),
-      };
-    } else {
-      opt.sizing = { type: sizingType, w: opt.w, h: opt.h };
-    }
+    const { x, y, width, height, crop } = imagePlacement(elop);
+    opt.x = pxToInch(x);
+    opt.y = pxToInch(y);
+    // PptxGenJS writes sizing.w/h as the final shape extent and uses opt.w/h
+    // as the virtual full-image extent. Cropping must never shrink the frame.
+    opt.w = pxToInch(width) / (crop?.width ?? 1);
+    opt.h = pxToInch(height) / (crop?.height ?? 1);
+    if (crop) opt.sizing = {
+      type: 'crop', x: opt.w * crop.x, y: opt.h * crop.y,
+      w: pxToInch(width), h: pxToInch(height),
+    };
     // PptxGenJS 的 rounding 是椭圆裁切，不等价于网页圆角；仅在显式 rounding=true 时启用。
     if (elop.rounding === true) opt.rounding = true;
     slide.addImage(opt);
@@ -787,6 +798,13 @@ export function applyElement(pptx, slide, elop, theme) {
     opt.valAxisLabelFontSize = c.valAxisLabelFontSize;
     opt.valAxisLabelColor = color(c.valAxisLabelColor, theme.textSecondary);
     opt.valAxisLabelFormatCode = c.valAxisLabelFormatCode;
+    if (model.percentStacked) {
+      // The DSL scale is 0..100. Office plots the same percentages as fractions.
+      opt.valAxisMinVal /= 100;
+      opt.valAxisMaxVal /= 100;
+      if (opt.valAxisMajorUnit != null) opt.valAxisMajorUnit /= 100;
+      if (opt.valAxisLabelFormatCode === 'General') opt.valAxisLabelFormatCode = '0%';
+    }
     opt.valAxisLineShow = c.valAxisLineShow;
     opt.valAxisLineColor = color(c.valAxisLineColor, theme.border);
     opt.valAxisLineSize = c.valAxisLineSize;
@@ -834,19 +852,8 @@ export function applyElement(pptx, slide, elop, theme) {
     opt.dataLabelFontBold = c.dataLabelFontBold;
     opt.dataLabelPosition = c.dataLabelPosition || (isPie ? 'ctr' : typeKey === 'bar' ? 'outEnd' : 't');
 
-    // 布局：为标题/图例/轴标签预留空间
-    const titleH = hasTitle ? 22 : 0;
-    const legendEdge = elop.showLegend === true ? c.legendPos : null;
-    const legendT = legendEdge === 't' || legendEdge === 'tr' ? 26 : 0;
-    const legendB = legendEdge === 'b' ? 22 : 0;
-    const legendSide = legendEdge === 'l' || legendEdge === 'r' ? 46 : 0;
-    const labelH = !isPie && !c.catAxisHidden && model.labels.length ? 18 : 0;
-    opt.layout = {
-      x: (10 + legendSide) / elop.width,
-      y: (titleH + legendT + 6) / elop.height,
-      w: (elop.width - 20 - legendSide) / elop.width,
-      h: (elop.height - titleH - legendT - legendB - 6 - labelH - 8) / elop.height,
-    };
+    const { padL, padT, cw, ch } = chartLayout(elop, model, c);
+    opt.layout = { x: padL / elop.width, y: padT / elop.height, w: cw / elop.width, h: ch / elop.height };
 
     opt.lineSize = c.lineSize;
     opt.lineSmooth = c.lineSmooth;
@@ -864,6 +871,7 @@ export function applyElement(pptx, slide, elop, theme) {
     }
     if (typeKey === 'bar') {
       opt.barDir = c.barDir;
+      if (c.barDir === 'bar') opt.catAxisOrientation = 'maxMin';
       opt.barGrouping = c.barGrouping;
       opt.barGapWidthPct = c.barGapWidthPct;
       // 横向条（barDir: 'bar'）的分类轴在左侧，标签位置随之改变
@@ -876,22 +884,23 @@ export function applyElement(pptx, slide, elop, theme) {
     opt.fontSize = Math.max(6, Math.round((elop.fontSize || 16) * theme.fontScale * 10) / 10);
     if (theme.fontFamily || elop.fontFamily) opt.fontFace = String(elop.fontFamily || theme.fontFamily).split(',')[0].trim().replace(/^["']|["']$/g, '');
     const hd = elop.header || {};
-    // 表格边框色：预览按 cell 描边绘制 borderColor，导出映射为 PPT 原生单元格边框（同色同粗细）。
-    // 未显式设置时两端各自使用默认边框（预览 #E2E8F0 / PPT 666666），故这里只在显式给色时写入。
-    const borderColor = parseColor(elop.borderColor);
-    const cellBorder = borderColor ? { type: 'solid', pt: pxToPt(1), color: borderColor.color } : null;
+    const cellBorder = { type: 'solid', pt: pxToPt(1), color: parseColor(elop.borderColor)?.color || 'E2E8F0' };
     const rows = (elop.rows || []).map((row, ri) => row.map(cell => {
       const isHd = hd.enabled !== false && ri === 0;
-      const cellColor = parseColor(isHd ? (hd.fill || '#' + theme.primary) : (ri % 2 && elop.stripeColor ? elop.stripeColor : null));
+      const cellColor = parseColor(isHd ? (hd.fill || '#' + theme.primary) : (ri % 2 && elop.stripeColor ? elop.stripeColor : '#FFFFFF'));
       return {
         text: String(cell ?? ''),
         options: {
-          bold: isHd && hd.bold !== false,
+          bold: isHd ? hd.bold !== false : Boolean(elop.bold),
+          italic: Boolean(elop.italic),
+          underline: elop.underline ? { style: 'sng' } : undefined,
+          strike: elop.strike,
+          margin: [0, 6 / 96, 0, 6 / 96],
           color: isHd ? (parseColor(hd.color)?.color || 'FFFFFF') : (parseColor(elop.color)?.color || theme.text),
           fill: cellColor ? { color: cellColor.color } : undefined,
           align: elop.align || 'left',
-          valign: 'middle',
-          border: cellBorder || undefined,
+          valign: ['top', 'bottom'].includes(elop.verticalAlign) ? elop.verticalAlign : 'middle',
+          border: cellBorder,
         },
       };
     }));

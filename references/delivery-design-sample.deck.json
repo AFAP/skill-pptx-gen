@@ -1,0 +1,132 @@
+{
+  "dslVersion": 3,
+  "meta": { "title": "季度复盘 · 会场汇报与会后传阅" },
+  "style": "clean-minimal",
+  "slides": [
+    {
+      "id": "live-briefing",
+      "title": "会场汇报 · 9 月续约率超过目标",
+      "background": "#12362D",
+      "notes": "7 月 84%，8 月 88%，9 月 91%，目标 90%。续约率按当月到期客户统计。可补充说明较 7 月增加了 7 个百分点。是否续投专项回访需要结合分组数据和成本一起判断。\n\n[Sources]\n- 设计演示用虚构数据\n[/Sources]",
+      "elements": [
+        {
+          "elType": "text", "role": "eyebrow", "text": "季度续约 / 会场汇报",
+          "x": 76, "y": 74, "width": 500, "height": 34,
+          "fontSize": 21, "fill": "#C7E0D1"
+        },
+        {
+          "elType": "text", "role": "title", "text": "9 月续约率\n超过目标",
+          "x": 76, "y": 156, "width": 610, "height": 188,
+          "fontSize": 72, "lineHeight": 1.12, "bold": true, "fill": "#F7FAF4"
+        },
+        {
+          "elType": "text", "text": "待决策",
+          "x": 76, "y": 410, "width": 200, "height": 34,
+          "fontSize": 21, "bold": true, "fill": "#BFE694"
+        },
+        {
+          "elType": "text", "text": "下季度是否继续投入专项回访？",
+          "x": 76, "y": 453, "width": 600, "height": 60,
+          "fontSize": 34, "fill": "#E5F1E9"
+        },
+        {
+          "elType": "shape-rect", "x": 715, "y": 137, "width": 490, "height": 402,
+          "fill": "#1D463A", "cornerRadius": 8
+        },
+        {
+          "elType": "text", "text": "91%",
+          "x": 759, "y": 200, "width": 402, "height": 183,
+          "fontSize": 152, "lineHeight": 1.06, "bold": true, "fill": "#D5F0A6"
+        },
+        {
+          "elType": "text", "text": "高于目标 1 个百分点",
+          "x": 771, "y": 402, "width": 390, "height": 44,
+          "fontSize": 28, "fill": "#E2F4DC"
+        },
+        {
+          "elType": "shape-rect", "x": 76, "y": 609, "width": 1129, "height": 1,
+          "fill": "#577D6F"
+        },
+        {
+          "elType": "text", "role": "footer", "text": "示例数据",
+          "x": 76, "y": 628, "width": 280, "height": 32,
+          "fontSize": 17, "fill": "#C7E0D1"
+        }
+      ]
+    },
+    {
+      "id": "reading-brief",
+      "title": "会后传阅 · 9 月续约率超过目标",
+      "background": "#F7F4EA",
+      "notes": "7 月、8 月、9 月续约率分别为 84%、88%、91%，目标 90%。续约率按当月到期客户统计。是否续投专项回访需要结合分组数据和成本一起判断。\n\n[Sources]\n- 设计演示用虚构数据\n[/Sources]",
+      "elements": [
+        {
+          "elType": "text", "role": "eyebrow", "text": "季度续约 / 会后传阅",
+          "x": 76, "y": 65, "width": 500, "height": 30,
+          "fontSize": 19, "fill": "#416258"
+        },
+        {
+          "elType": "text", "role": "title", "text": "9 月续约率达到 91%，超过目标线",
+          "x": 76, "y": 107, "width": 1128, "height": 70,
+          "fontSize": 48, "bold": true, "fill": "#142F27"
+        },
+        {
+          "elType": "text", "text": "较 7 月提高 7 个百分点。续投前需核对分组结果和回访成本。",
+          "x": 76, "y": 182, "width": 1128, "height": 40,
+          "fontSize": 23, "fill": "#35554B"
+        },
+        {
+          "elType": "text", "text": "月度续约率（%）",
+          "x": 76, "y": 250, "width": 320, "height": 32,
+          "fontSize": 20, "bold": true, "fill": "#27473C"
+        },
+        {
+          "elType": "chart", "chartType": "line",
+          "x": 76, "y": 289, "width": 684, "height": 284,
+          "labels": ["7 月", "8 月", "9 月"],
+          "data": [{ "name": "续约率（%）", "values": [84, 88, 91] }],
+          "chartColors": ["#2B6853"],
+          "valAxisHidden": false, "valAxisMinVal": 80, "valAxisMaxVal": 95, "valAxisMajorUnit": 5,
+          "valAxisLabelFontSize": 12, "catAxisLabelFontSize": 13,
+          "valAxisLabelColor": "#4B665B", "catAxisLabelColor": "#344E45", "catAxisLineColor": "#A4B6AA",
+          "valGridLine": { "style": "solid", "color": "#D5DBD0", "size": 1 },
+          "lineSize": 3, "showValue": true,
+          "dataLabelFontSize": 13, "dataLabelColor": "#27473C"
+        },
+        {
+          "elType": "shape-rect", "x": 800, "y": 250, "width": 1, "height": 328,
+          "fill": "#C2D0C3"
+        },
+        {
+          "elType": "text", "text": "超出 90% 目标",
+          "x": 839, "y": 253, "width": 360, "height": 35,
+          "fontSize": 21, "fill": "#416258"
+        },
+        {
+          "elType": "text", "text": "1 个百分点",
+          "x": 839, "y": 299, "width": 360, "height": 85,
+          "fontSize": 51, "bold": true, "fill": "#205642"
+        },
+        {
+          "elType": "text", "text": "待决策",
+          "x": 839, "y": 410, "width": 360, "height": 32,
+          "fontSize": 19, "bold": true, "fill": "#416258"
+        },
+        {
+          "elType": "text", "text": "下季度是否续投专项回访？",
+          "x": 839, "y": 451, "width": 360, "height": 78,
+          "fontSize": 27, "fill": "#142F27"
+        },
+        {
+          "elType": "shape-rect", "x": 76, "y": 609, "width": 1129, "height": 1,
+          "fill": "#C2D0C3"
+        },
+        {
+          "elType": "text", "role": "footer", "text": "示例数据 · 续约率按当月到期客户统计",
+          "x": 76, "y": 628, "width": 1128, "height": 32,
+          "fontSize": 17, "fill": "#416258"
+        }
+      ]
+    }
+  ]
+}

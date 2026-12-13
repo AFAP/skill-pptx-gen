@@ -18,12 +18,14 @@ export async function checkEnvironment({ requireBrowser = false, requireSvg = fa
   const checks = [];
   const add = (id, required, ok, message) => checks.push({ id, required, status: ok ? 'ok' : required ? 'error' : 'warning', message });
   add('node', true, supportsNode(process.versions.node, minimum), `Node ${process.versions.node}；要求 ${pkg.engines.node}`);
-  for (const name of ['jszip', 'pptxgenjs']) {
+  for (const name of ['jszip', 'pptxgenjs', 'image-size']) {
     try {
       const module = await import(name);
       if (typeof module.default !== 'function') throw new Error('模块导出不可用');
       // Construction catches incomplete installations as well as missing packages.
-      new module.default();
+      if (name === 'image-size') {
+        if (typeof module.imageSize !== 'function') throw new Error('无法读取图片尺寸');
+      } else new module.default();
       add(name, true, true, `${name} 可加载`);
     } catch (error) { add(name, true, false, `${name} 不可用：${error.message}；请在技能目录执行 npm ci`); }
   }

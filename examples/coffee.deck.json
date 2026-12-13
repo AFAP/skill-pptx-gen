@@ -1,0 +1,401 @@
+{
+  "dslVersion": 3,
+  "meta": {
+    "title": "早八咖啡 · 车站店早餐试卖",
+    "author": "ppt-gen"
+  },
+  "theme": {
+    "extends": "clean-minimal",
+    "fontFamily": "Microsoft YaHei",
+    "background": "#FFF5D9",
+    "primary": "#103C2D",
+    "accent": "#FFCF35",
+    "text": "#123826",
+    "accentText": "#103C2D"
+  },
+  "styleClasses": {
+    "heading": {
+      "bold": true,
+      "lineHeight": 1.1
+    },
+    "amount": {
+      "fontFamily": "Arial",
+      "bold": true,
+      "lineHeight": 1.06
+    }
+  },
+  "slides": [
+    {
+      "id": "morning",
+      "background": "#FFCF35",
+      "notes": "虚构咖啡品牌企划，客流、定价和成本均为演示假设。\nAI 生成示意图，系方格围巾的黑猫骑着自行车送咖啡（coffee-ride.jpg）。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "coffee-ride",
+          "path": "coffee-ride.jpg",
+          "altText": "系方格围巾的黑猫骑着自行车送咖啡",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "brand",
+          "text": "早八咖啡",
+          "x": 68,
+          "y": 84,
+          "width": 399,
+          "height": 60,
+          "fontSize": 32,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "bold": true,
+          "letterSpacing": 5
+        },
+        {
+          "elType": "text",
+          "id": "product",
+          "text": "赶车前的\n一杯咖啡",
+          "x": 63,
+          "y": 191,
+          "width": 510,
+          "height": 246,
+          "fontSize": 91,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "proposal",
+          "text": "车站店早餐试卖计划",
+          "x": 69,
+          "y": 528,
+          "width": 441,
+          "height": 58,
+          "fontSize": 31,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "period",
+          "text": "工作日早上 7 点至 9 点",
+          "x": 70,
+          "y": 591,
+          "width": 456,
+          "height": 46,
+          "fontSize": 23,
+          "fill": "#103C2D",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "rush",
+      "background": "#103C2D",
+      "notes": "模拟订单合计 100 笔。7:30 和 8:00 两个时段合计 70 笔。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "finding",
+          "text": "8 点前后，早餐订单最集中",
+          "x": 65,
+          "y": 61,
+          "width": 1164,
+          "height": 86,
+          "fontSize": 56,
+          "fill": "#FFF5D9",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "time",
+          "text": "7:30 至 8:30",
+          "x": 70,
+          "y": 199,
+          "width": 446,
+          "height": 57,
+          "fontSize": 29,
+          "fill": "#FFF5D9",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "share",
+          "text": "70%",
+          "x": 59,
+          "y": 265,
+          "width": 442,
+          "height": 172,
+          "fontSize": 139,
+          "fill": "#FFCF35",
+          "verticalAlign": "middle",
+          "styleClass": "amount"
+        },
+        {
+          "elType": "text",
+          "id": "caption",
+          "text": "早高峰的 100 笔订单中，\n有 70 笔集中在这一小时。",
+          "x": 72,
+          "y": 463,
+          "width": 420,
+          "height": 113,
+          "fontSize": 26,
+          "fill": "#FFF5D9",
+          "verticalAlign": "middle",
+          "lineHeight": 1.55
+        },
+        {
+          "elType": "text",
+          "id": "unit",
+          "text": "每半小时平均订单数（笔）",
+          "x": 548,
+          "y": 194,
+          "width": 644,
+          "height": 42,
+          "fontSize": 22,
+          "fill": "#FFF5D9",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "chart",
+          "id": "orders",
+          "chartType": "bar",
+          "x": 536,
+          "y": 247,
+          "width": 668,
+          "height": 335,
+          "labels": [
+            "7:00",
+            "7:30",
+            "8:00",
+            "8:30"
+          ],
+          "data": [
+            {
+              "name": "订单数",
+              "values": [
+                12,
+                29,
+                41,
+                18
+              ]
+            }
+          ],
+          "chartColors": [
+            "#FFCF35"
+          ],
+          "showValue": true,
+          "dataLabelFontSize": 19,
+          "dataLabelFontBold": true,
+          "dataLabelColor": "#FFF5D9",
+          "catAxisLabelFontSize": 15,
+          "catAxisLabelColor": "#FFF5D9",
+          "catAxisLineColor": "#91AFA1",
+          "valAxisMaxVal": 49,
+          "barGapWidthPct": 55
+        },
+        {
+          "elType": "text",
+          "id": "basis",
+          "text": "试卖测算采用模拟订单，每个时段从标注的时间开始。",
+          "x": 71,
+          "y": 638,
+          "width": 1070,
+          "height": 38,
+          "fontSize": 18,
+          "fill": "#C9DACC",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "background": "#FFF5D9",
+      "notes": "两周试卖只推出这一款组合，便于统计每单成本和等待时长。\nAI 生成示意图，黑猫店员在格纹柜台递出外带咖啡（coffee-bar.jpg）。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "breakfast",
+          "text": "一杯拿铁，一个可颂",
+          "x": 64,
+          "y": 77,
+          "width": 750,
+          "height": 84,
+          "fontSize": 56,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "unitPrice",
+          "text": "早餐组合价",
+          "x": 69,
+          "y": 221,
+          "width": 363,
+          "height": 46,
+          "fontSize": 26,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "price",
+          "text": "18 元",
+          "x": 62,
+          "y": 269,
+          "width": 476,
+          "height": 145,
+          "fontSize": 103,
+          "fill": "#B23214",
+          "verticalAlign": "middle",
+          "bold": true,
+          "lineHeight": 1.14
+        },
+        {
+          "elType": "text",
+          "id": "workflow",
+          "text": "顾客在收银台点单，凭小票到侧窗取餐。\n高峰期加一人打包可颂，咖啡师专心出杯。",
+          "x": 68,
+          "y": 472,
+          "width": 616,
+          "height": 135,
+          "fontSize": 25,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "lineHeight": 1.6
+        },
+        {
+          "elType": "image",
+          "id": "coffee-bar",
+          "path": "coffee-bar.jpg",
+          "altText": "黑猫店员在格纹柜台递出外带咖啡",
+          "x": 706,
+          "y": 0,
+          "width": 574,
+          "height": 720,
+          "sizing": "cover"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "background": "#FFCF35",
+      "notes": "虚构试卖测算。复盘时还要核对原价单品是否被套餐替代。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "threshold",
+          "text": "每天卖多少份能抵掉人工费？",
+          "x": 64,
+          "y": 66,
+          "width": 1172,
+          "height": 81,
+          "fontSize": 55,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "quantity",
+          "text": "10",
+          "x": 55,
+          "y": 180,
+          "width": 307,
+          "height": 272,
+          "fontSize": 224,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "styleClass": "amount"
+        },
+        {
+          "elType": "text",
+          "id": "servings",
+          "text": "份",
+          "x": 365,
+          "y": 311,
+          "width": 123,
+          "height": 114,
+          "fontSize": 76,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "revenue",
+          "text": "每份售价 18 元，食材和包装用去 10 元。",
+          "x": 563,
+          "y": 210,
+          "width": 667,
+          "height": 57,
+          "fontSize": 28,
+          "fill": "#103C2D",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "contribution",
+          "text": "每卖出一份，就有 8 元可抵扣新增人工费。",
+          "x": 563,
+          "y": 295,
+          "width": 670,
+          "height": 57,
+          "fontSize": 28,
+          "fill": "#103C2D",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "labor",
+          "text": "每天多花 80 元请人帮忙，卖 10 份刚好抵平。",
+          "x": 563,
+          "y": 380,
+          "width": 686,
+          "height": 57,
+          "fontSize": 28,
+          "fill": "#103C2D",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "trial",
+          "text": "先试卖两个工作周，再按实际销量决定是否保留套餐。",
+          "x": 68,
+          "y": 533,
+          "width": 1156,
+          "height": 70,
+          "fontSize": 33,
+          "fill": "#103C2D",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "basis",
+          "text": "测算只计新增成本，假设套餐订单均为新增订单。",
+          "x": 70,
+          "y": 633,
+          "width": 1110,
+          "height": 44,
+          "fontSize": 19,
+          "fill": "#103C2D",
+          "verticalAlign": "middle"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "mode": "strict",
+  "slides": [
+    {
+      "slide": 1,
+      "id": "june",
+      "elements": [
+        {
+          "id": "wind-sea",
+          "type": "image",
+          "originPath": "/slides/0/elements/0",
+          "status": "rasterized"
+        },
+        {
+          "id": "site",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/1/text",
+          "originPath": "/slides/0/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "report",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/2/text",
+          "originPath": "/slides/0/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "subject",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/3/text",
+          "originPath": "/slides/0/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "disclosure",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/4/text",
+          "originPath": "/slides/0/elements/4",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "id": "availability",
+      "elements": [
+        {
+          "id": "finding",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/0/text",
+          "originPath": "/slides/1/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "period",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/1/text",
+          "originPath": "/slides/1/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "availability-trend",
+          "type": "chart",
+          "originPath": "/slides/1/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "latest",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/3/text",
+          "originPath": "/slides/1/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "rate",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/4/text",
+          "originPath": "/slides/1/elements/4",
+          "status": "editable"
+        },
+        {
+          "id": "comparison",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/5/text",
+          "originPath": "/slides/1/elements/5",
+          "status": "editable"
+        },
+        {
+          "id": "basis",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/6/text",
+          "originPath": "/slides/1/elements/6",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "id": "losses",
+      "elements": [
+        {
+          "id": "headline",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/0/text",
+          "originPath": "/slides/2/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "number",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/1/text",
+          "originPath": "/slides/2/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "unit",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/2/text",
+          "originPath": "/slides/2/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "impact",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/3/text",
+          "originPath": "/slides/2/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "loss-hours",
+          "type": "table",
+          "originPath": "/slides/2/elements/4",
+          "status": "editable"
+        },
+        {
+          "id": "basis",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/5/text",
+          "originPath": "/slides/2/elements/5",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "id": "plan",
+      "elements": [
+        {
+          "id": "wind-boat",
+          "type": "image",
+          "originPath": "/slides/3/elements/0",
+          "status": "rasterized"
+        },
+        {
+          "id": "month",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/1/text",
+          "originPath": "/slides/3/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "action",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/2/text",
+          "originPath": "/slides/3/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "plan-boat",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/3/text",
+          "originPath": "/slides/3/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "plan-stock",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/4/text",
+          "originPath": "/slides/3/elements/4",
+          "status": "editable"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 23,
+    "editable": 21,
+    "rasterized": 2,
+    "skipped": 0,
+    "failed": 0
+  }
+}

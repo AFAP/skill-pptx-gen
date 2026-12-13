@@ -37,6 +37,7 @@ export function editDeckText(source, pointer, text, previousDeck) {
       if (element.elType === 'image-svg') resourceKeys.push('width', 'height');
       if (cached && resourceKeys.every(k => cached[k] === element[k])) {
         if (cached._data) element._data = cached._data;
+        if (cached._imageSize) element._imageSize = cached._imageSize;
         if (cached._error) element._error = cached._error;
       }
     }
@@ -44,6 +45,7 @@ export function editDeckText(source, pointer, text, previousDeck) {
       slide._backgroundSource = previous._backgroundSource;
       slide.background = previous.background;
       slide._backgroundMedia = previous._backgroundMedia;
+      slide._backgroundSize = previous._backgroundSize;
       if (previous._backgroundError) slide._backgroundError = previous._backgroundError;
     }
   });

@@ -151,7 +151,7 @@
 | `altText` | string | 无障碍替代文字。仅 PPTX 生效（元数据，不告警） |
 | `hyperlink` | `{url}` / `{slide}` / `{tooltip}` | 链接目标。仅 PPTX 生效（预览是画布，不提供可点击链接，会告警） |
 | `shadowColor` `shadowBlur` `shadowOffsetX/Y` `shadowOpacity` | 阴影（Konva 风格） | 自动转换为 PPT outer shadow |
-| `cornerRadius` | px | shape-rect 圆角；图片圆角仅预览可见，PPTX 不原生裁圆角 |
+| `cornerRadius` | px | 矩形或图片的统一圆角半径，两端均支持 |
 | `webUnsupported` | string[] | WebSlide 提取器记录的 CSS 降级项；校验器会告警 |
 
 ## 元素类型
@@ -166,7 +166,7 @@
 - `fontStyle` 字符串含 `bold`/`italic` 即生效；也可用布尔 `bold`/`italic`。
 - `align` 的 `left`/`center`/`right` 两端一致；`justify`（两端对齐）仅 PPTX 生效，预览按左对齐绘制并告警。
 - `verticalAlign` 接受 `center` 作为 `middle` 的别名（WebSlide 提取器可能产出任一种）。
-- `lineHeight` 导出为 lineSpacingMultiple（0.5-3）。
+- `lineHeight` 按字号倍数计算，导出为固定行距（PPT 字号 × `lineHeight`，单位 pt）。`letterSpacing` 使用 px，可为负数或小数。
 - **`fill` 对 text 是字体颜色**（Konva 约定），不会成为文本框底色；
   需要带底色的文本框时用 `bgFill`（如 `"bgFill":"#1E3A5F"`），别用 `fill`。
 - 删除线用 `strike`（`true` 或 `"dblStrike"`）；`strikethrough` 是等价旧字段。两端都生效。
@@ -199,12 +199,11 @@
   也接受简写字符串 `"sizing":"contain"`（含 `"crop"`）；语义版式 `split.image.sizing` 同样两种写法都可。
 - **`crop` 的 `x`/`y`/`width`/`height` 是相对源图的 0–1 比例**，不是像素：
   `{"sizing":{"type":"crop","x":0.25,"y":0.25,"width":0.5,"height":0.5}}` 取图中居中的四分之一。
-  用比例而非像素，是因为 pptxgenjs 在 Node 下拿不到图片自然尺寸（其 `getSizeFromImage` 未启用），
-  其 `srcRect` 百分比以图片框为参照；比例表达让两端裁切同一块区域，且无需知道图片像素数。
-- `flipH`/`flipV`、`rotate`、`transparency`（0–100）、`altText`、`hyperlink`、`shadow` 两端均支持。
+  选区会填满指定图片框，源图选区与框的宽高比不同时会拉伸。`cover` 按原图比例居中裁满，`contain` 按原图比例居中完整显示。
+- 两端均支持 `flipH`、`flipV`、`rotate` 和 `transparency`（0–100）。透明度与 `opacity` 叠加。`altText` 和 `hyperlink` 写入 PPTX。
 - 图片宽高比由 `width`/`height` 与 `sizing` 决定，没有独立的 `ratio` 字段。
-- `cornerRadius` 只在网页预览中裁切；需要 PPTX 也保留图片圆角时，先把透明圆角栅格化进图片本身。
-- `rounding:true` 表示椭圆/圆形图片裁切，不等价于普通圆角矩形。
+- `cornerRadius` 为图片圆角半径，最大值取短边的一半。导出使用原生圆角矩形裁切，仍可更换图片。
+- `rounding:true` 表示椭圆或圆形图片裁切，优先于 `cornerRadius`。
 
 ### image-svg — SVG 矢量图
 ```json
@@ -361,7 +360,7 @@ Konva 预览与 PPTX 导出自动一致：
 - `valAxisHidden` 默认 `true`：不显示数值轴与刻度标签。要"带刻度的常规图表"需显式设 `false`。
 - 数字格式代码只支持常见写法：`General`、定点（`0`/`0.0`/`0.00`/`0.000`）、百分比（`0%`/`0.0%`/`0.00%`/`#%`）、千分位（`#,##0`）。
   百分号沿用 Excel 语义（数值 ×100），因此 `0.37` + `0%` → `37%`。其他代码会告警。
-- `barGrouping: percentStacked` 时数值轴按 0–100 归一，与原生图表一致。
+- `barGrouping: percentStacked` 时正值按百分比显示，写入原生图表时将百分比刻度换算为小数。普通堆叠柱形图分别累计正、负值。
 - 数据标签位置、`lineSmooth` 的曲线控制点、`lineDataSymbol` 的符号造型属于**等价近似**（校验器会告警）；
   原生图表的标签避让由 PowerPoint 计算，预览不复制其布局算法。
 
@@ -398,7 +397,7 @@ Konva 预览与 PPTX 导出自动一致：
 | — | `ellipsis` | **仅预览生效**：PPTX 无截断，导出后文字会溢出（校验器告警） |
 | — | `outline` / `glow` | 文字描边/发光：导出为 PPT 原生 `<a:ln>`/`<a:glow>`，预览用 Konva 文字描边与零偏移阴影（`glow` 为近似，会告警） |
 
-`table` 额外支持 `header.enabled`（是否输出表头行）与 `height`（作为 `rowH`）；显式设置 `borderColor` 时导出为 PPT 原生单元格边框，未设置时两端各自使用默认边框色（预览 `#E2E8F0` / PPTX `666666`）。
+`table` 额外支持 `header.enabled`（是否输出表头行）与 `height`（作为 `rowH`）；`borderColor` 写入 PPT 原生单元格边框。两端默认边框均为 `#E2E8F0`，单元格左右各留 6 px。
 
 `x`/`y`/`width`/`height`/`stepX`/`stepY`/`columns`/`scale`/`gap`/`dx`/`dy` 都接受**直接字段绑定**（如 `"height":"{{value}}"`），但只支持单个字段名——**不支持算式、函数或过滤器**（`{{320 - value}}` 会报错）。绑定只写在源文件，编译后即展开为字面量。
 

@@ -1,0 +1,208 @@
+{
+  "mode": "strict",
+  "slides": [
+    {
+      "slide": 1,
+      "id": "morning",
+      "elements": [
+        {
+          "id": "coffee-ride",
+          "type": "image",
+          "originPath": "/slides/0/elements/0",
+          "status": "rasterized"
+        },
+        {
+          "id": "brand",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/1/text",
+          "originPath": "/slides/0/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "product",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/2/text",
+          "originPath": "/slides/0/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "proposal",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/3/text",
+          "originPath": "/slides/0/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "period",
+          "type": "text",
+          "sourcePath": "/slides/0/elements/4/text",
+          "originPath": "/slides/0/elements/4",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "id": "rush",
+      "elements": [
+        {
+          "id": "finding",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/0/text",
+          "originPath": "/slides/1/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "time",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/1/text",
+          "originPath": "/slides/1/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "share",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/2/text",
+          "originPath": "/slides/1/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "caption",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/3/text",
+          "originPath": "/slides/1/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "unit",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/4/text",
+          "originPath": "/slides/1/elements/4",
+          "status": "editable"
+        },
+        {
+          "id": "orders",
+          "type": "chart",
+          "originPath": "/slides/1/elements/5",
+          "status": "editable"
+        },
+        {
+          "id": "basis",
+          "type": "text",
+          "sourcePath": "/slides/1/elements/6/text",
+          "originPath": "/slides/1/elements/6",
+          "status": "editable"
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "id": "offer",
+      "elements": [
+        {
+          "id": "breakfast",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/0/text",
+          "originPath": "/slides/2/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "unitPrice",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/1/text",
+          "originPath": "/slides/2/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "price",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/2/text",
+          "originPath": "/slides/2/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "workflow",
+          "type": "text",
+          "sourcePath": "/slides/2/elements/3/text",
+          "originPath": "/slides/2/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "coffee-bar",
+          "type": "image",
+          "originPath": "/slides/2/elements/4",
+          "status": "rasterized"
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "id": "decision",
+      "elements": [
+        {
+          "id": "threshold",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/0/text",
+          "originPath": "/slides/3/elements/0",
+          "status": "editable"
+        },
+        {
+          "id": "quantity",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/1/text",
+          "originPath": "/slides/3/elements/1",
+          "status": "editable"
+        },
+        {
+          "id": "servings",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/2/text",
+          "originPath": "/slides/3/elements/2",
+          "status": "editable"
+        },
+        {
+          "id": "revenue",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/3/text",
+          "originPath": "/slides/3/elements/3",
+          "status": "editable"
+        },
+        {
+          "id": "contribution",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/4/text",
+          "originPath": "/slides/3/elements/4",
+          "status": "editable"
+        },
+        {
+          "id": "labor",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/5/text",
+          "originPath": "/slides/3/elements/5",
+          "status": "editable"
+        },
+        {
+          "id": "trial",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/6/text",
+          "originPath": "/slides/3/elements/6",
+          "status": "editable"
+        },
+        {
+          "id": "basis",
+          "type": "text",
+          "sourcePath": "/slides/3/elements/7/text",
+          "originPath": "/slides/3/elements/7",
+          "status": "editable"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "editable": 23,
+    "rasterized": 2,
+    "skipped": 0,
+    "failed": 0
+  }
+}

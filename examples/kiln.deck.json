@@ -1,0 +1,298 @@
+{
+  "dslVersion": 3,
+  "meta": {
+    "title": "青瓷小展 · 釉里的天光",
+    "author": "ppt-gen"
+  },
+  "theme": {
+    "extends": "clean-minimal",
+    "fontFamily": "Microsoft YaHei",
+    "background": "#F5F2E9",
+    "text": "#0A2934",
+    "primary": "#07444A",
+    "accent": "#A0D2D8",
+    "accentText": "#266069"
+  },
+  "styleClasses": {
+    "heading": {
+      "fontFamily": "STSong",
+      "lineHeight": 1.12
+    },
+    "essay": {
+      "lineHeight": 1.65
+    }
+  },
+  "slides": [
+    {
+      "id": "moon-flask",
+      "background": "#030E20",
+      "notes": "虚构展览导览。开场请观众先找出瓶身上最亮的地方。\nAI 生成示意图，深蓝背景中的青釉扁瓶（kiln-vase.jpg）。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "kiln-vase",
+          "path": "kiln-vase.jpg",
+          "altText": "深蓝背景中的青釉扁瓶",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "exhibition",
+          "text": "青瓷小展",
+          "x": 82,
+          "y": 102,
+          "width": 405,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#A9D9DF",
+          "verticalAlign": "middle",
+          "letterSpacing": 2
+        },
+        {
+          "elType": "text",
+          "id": "sky",
+          "text": "釉里的天光",
+          "x": 75,
+          "y": 235,
+          "width": 690,
+          "height": 146,
+          "fontSize": 105,
+          "fill": "#F5F2E9",
+          "verticalAlign": "middle",
+          "letterSpacing": 4,
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "subtitle",
+          "text": "从一只碗的弧线，看见泥与釉的变化",
+          "x": 83,
+          "y": 402,
+          "width": 655,
+          "height": 56,
+          "fontSize": 28,
+          "fill": "#A9D9DF",
+          "verticalAlign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "clay",
+      "background": "#F5F2E9",
+      "notes": "请观众用手势描出碗壁的外轮廓。\nAI 生成示意图，陶工双手在旋转的拉坯轮上塑出碗沿（kiln-studio.jpg）。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "kiln-studio",
+          "path": "kiln-studio.jpg",
+          "altText": "陶工双手在旋转的拉坯轮上塑出碗沿",
+          "x": 0,
+          "y": 0,
+          "width": 595,
+          "height": 720,
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "chapter",
+          "text": "一　成形",
+          "x": 673,
+          "y": 86,
+          "width": 405,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#266069",
+          "verticalAlign": "middle",
+          "letterSpacing": 2
+        },
+        {
+          "elType": "text",
+          "id": "touch",
+          "text": "指尖留下的弧线",
+          "x": 670,
+          "y": 169,
+          "width": 580,
+          "height": 92,
+          "fontSize": 61,
+          "fill": "#0A2934",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "motion",
+          "text": "陶工用一只手从内侧撑住碗壁，\n另一只手在外侧轻轻托住。",
+          "x": 675,
+          "y": 311,
+          "width": 536,
+          "height": 95,
+          "fontSize": 24,
+          "fill": "#0A2934",
+          "verticalAlign": "middle",
+          "styleClass": "essay"
+        },
+        {
+          "elType": "text",
+          "id": "lip",
+          "text": "轮盘不停转动，双手慢慢上移。\n一团泥渐渐有了碗腹和薄薄的口沿。",
+          "x": 675,
+          "y": 434,
+          "width": 536,
+          "height": 102,
+          "fontSize": 24,
+          "fill": "#0A2934",
+          "verticalAlign": "middle",
+          "styleClass": "essay"
+        }
+      ]
+    },
+    {
+      "id": "glaze",
+      "background": "#E8F0EF",
+      "notes": "这一页只描述图中可见的色差与纹路，留出时间让观众寻找细节。\nAI 生成示意图，青釉碗沿的反光与釉面细纹（kiln-detail.jpg）。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "chapter",
+          "text": "二　釉色",
+          "x": 76,
+          "y": 81,
+          "width": 405,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#266069",
+          "verticalAlign": "middle",
+          "letterSpacing": 2
+        },
+        {
+          "elType": "text",
+          "id": "edge",
+          "text": "碗沿的青，\n深了几分",
+          "x": 71,
+          "y": 150,
+          "width": 505,
+          "height": 190,
+          "fontSize": 71,
+          "fill": "#0A2934",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "compare",
+          "text": "顺着碗沿看过去，最亮的地方\n有一道白光。紧挨着它的那一圈，\n青色比碗心浓得多。",
+          "x": 77,
+          "y": 379,
+          "width": 473,
+          "height": 151,
+          "fontSize": 24,
+          "fill": "#0A2934",
+          "verticalAlign": "middle",
+          "styleClass": "essay"
+        },
+        {
+          "elType": "text",
+          "id": "prompt",
+          "text": "细看釉面，还能找到交错的细纹。",
+          "x": 78,
+          "y": 592,
+          "width": 474,
+          "height": 45,
+          "fontSize": 22,
+          "fill": "#266069",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "image",
+          "id": "kiln-detail",
+          "path": "kiln-detail.jpg",
+          "altText": "青釉碗沿的反光与釉面细纹",
+          "x": 602,
+          "y": 0,
+          "width": 678,
+          "height": 720,
+          "sizing": "cover"
+        }
+      ]
+    },
+    {
+      "id": "observation",
+      "background": "#0A2934",
+      "notes": "请观众彼此分享取名的理由。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "chapter",
+          "text": "三　观展练习",
+          "x": 77,
+          "y": 70,
+          "width": 405,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#A9D9DF",
+          "verticalAlign": "middle",
+          "letterSpacing": 2
+        },
+        {
+          "elType": "text",
+          "id": "question",
+          "text": "如果给这抹青取个名字，",
+          "x": 70,
+          "y": 179,
+          "width": 1150,
+          "height": 121,
+          "fontSize": 83,
+          "fill": "#F5F2E9",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "invitation",
+          "text": "你会叫它什么？",
+          "x": 70,
+          "y": 306,
+          "width": 1070,
+          "height": 127,
+          "fontSize": 88,
+          "fill": "#A9D9DF",
+          "verticalAlign": "middle",
+          "role": "title",
+          "styleClass": "heading"
+        },
+        {
+          "elType": "text",
+          "id": "instruction",
+          "text": "选一件喜欢的器物，写下你想到的颜色。",
+          "x": 78,
+          "y": 529,
+          "width": 1100,
+          "height": 49,
+          "fontSize": 27,
+          "fill": "#F5F2E9",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "followup",
+          "text": "再换个角度看它，刚才取的名字还合适吗？",
+          "x": 78,
+          "y": 581,
+          "width": 1100,
+          "height": 49,
+          "fontSize": 27,
+          "fill": "#F5F2E9",
+          "verticalAlign": "middle"
+        }
+      ]
+    }
+  ]
+}

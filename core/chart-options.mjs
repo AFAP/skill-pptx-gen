@@ -126,6 +126,47 @@ export function formatNumber(value, code) {
   return percent ? out + '%' : out;
 }
 
+// Both renderers need the same *inner* plot, including space for the gap
+// PowerPoint adds between an axis and its labels. All dimensions here are px.
+export function chartLayout(el, model, c) {
+  const { labels, series, type, percentStacked, yDomain } = model;
+  const w = el.width ?? 400, h = el.height ?? 300;
+  const horizontal = type === 'bar' && c.barDir === 'bar';
+  const radial = ['pie', 'doughnut', 'radar'].includes(type);
+  const measure = (s, size) => [...String(s)].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 1 : 0.6) * size, 0);
+  const longest = (strings, size) => strings.reduce((a, s) => Math.max(a, measure(s, size)), 0);
+  const titleH = el.showTitle && (el.chartTitle || el.title) ? c.titleFontSize * 1.9 : 0;
+  const legendNames = ['pie', 'doughnut'].includes(type) ? labels : series.map(s => s.name).filter(Boolean);
+  const edge = el.showLegend && legendNames.length ? c.legendPos : null;
+  const legendFS = c.legendFontSize / 0.75;
+  const legendSideW = ['l', 'r'].includes(edge) ? Math.min(w * 0.4, longest(legendNames, legendFS) + 38) : 0;
+  const legendH = edge && !legendSideW ? legendFS + 14 : 0;
+  const scaleMin = c.valAxisMinVal ?? yDomain.min, scaleMax = c.valAxisMaxVal ?? yDomain.max;
+  const vSpan = (scaleMax - scaleMin) || 1;
+  const step = c.valAxisMajorUnit > 0 ? c.valAxisMajorUnit : vSpan / 5;
+  const valTicks = [];
+  for (let v = scaleMin; v <= scaleMax + step * 1e-6 && valTicks.length < 80; v += step) valTicks.push(Number(v.toFixed(6)));
+  const valLabels = valTicks.map(v => percentStacked
+    ? formatNumber(v / 100, c.valAxisLabelFormatCode === 'General' ? '0%' : c.valAxisLabelFormatCode)
+    : formatNumber(v, c.valAxisLabelFormatCode));
+  const valLabelFS = c.valAxisLabelFontSize / 0.75, catLabelFS = c.catAxisLabelFontSize / 0.75;
+  const showValAxis = !radial && !c.valAxisHidden, showCatAxis = !radial && !c.catAxisHidden && labels.length > 0;
+  const axisW = showValAxis ? longest(valLabels, valLabelFS) + 8 : 0;
+  const catBandW = showCatAxis && horizontal ? longest(labels, catLabelFS) + 14 : 0;
+  const rot = Math.abs(c.catAxisLabelRotate) * Math.PI / 180;
+  const band = horizontal ? (showValAxis ? valLabelFS * 2.4 : 0)
+    : showCatAxis ? catLabelFS * 2.4 + Math.sin(rot) * longest(labels, catLabelFS) : 0;
+  const catTitleH = c.showCatAxisTitle && c.catAxisTitle ? c.catAxisTitleFontSize * 1.8 : 0;
+  const valTitleW = c.showValAxisTitle && c.valAxisTitle && !horizontal ? c.valAxisTitleFontSize * 1.8 : 0;
+  const padL = Math.min(w * 0.7, (horizontal ? catBandW : axisW + valTitleW) + (edge === 'l' ? legendSideW : 0) + 12);
+  const padT = Math.min(h * 0.6, titleH + (edge !== 'b' ? legendH : 0) + Math.max(10, showValAxis ? valLabelFS : 0));
+  const padR = (edge === 'r' ? legendSideW : 0) + 12;
+  const padB = (edge === 'b' ? legendH : 0) + band + catTitleH + 8;
+  const cw = Math.max(w * 0.1, w - padL - padR), ch = Math.max(h * 0.1, h - padT - padB);
+  return { titleH, legendNames, legendFS, legendSideW, legendH, scaleMin, scaleMax, vSpan, valTicks, valLabels,
+    valLabelFS, catLabelFS, showValAxis, showCatAxis, axisW, catBandW, catTitleH, padL, padT, cw, ch };
+}
+
 function coerceNumber(value, spec) {
   const n = Number(value);
   if (!Number.isFinite(n)) return spec.default;

@@ -37,6 +37,11 @@
 
 | 字段 | 过去的问题 | 现在 |
 | --- | --- | --- |
+| 图片与背景 | 忽略原图宽高比，选区可能缩小图片框 | 读取图片尺寸，统一居中裁切、完整显示与手动选区计算 |
+| 图片 `rounding` / `cornerRadius` | 椭圆或圆角只在一侧显示 | 预览裁切与 PPTX 原生图片形状对应 |
+| 行距与字距 | 行距依赖字体度量，负字距或小数字距丢失 | 按字号计算固定行距，保留带符号的小数字距 |
+| 图表绘图区 | 大字号分类标签可能在导出后被截断 | 两端按轴标签、标题和图例预留空间，分别累计堆叠正负值 |
+| 表格默认样式 | 默认边框色和单元格留白不同 | 同步背景、边框和水平内边距 |
 | `strike` / `strikethrough` | 只有预览画删除线，PPTX 丢失 | 导出 `strike="sngStrike"`/`"dblStrike"` |
 | `lineBeginArrowType` | 只有导出生效，预览不画起点箭头 | 预览按类型绘制（`arrow/triangle` 严格一致，`stealth/diamond/oval` 近似） |
 | `bgRadius` | 只有预览生效 | 导出为 `roundRect` + `rectRadius`（单位英寸） |
@@ -56,8 +61,8 @@
 这些不是缺陷，而是取舍；注册表会告警，`impact: metadata` 的则不告警（避免刷屏）：
 
 - **仅 PPTX**：`fit`（自动缩字由 PowerPoint 计算）、`textDirection`/`vert`（竖排）、`highlight`、上下标、
-  段前段后距、文本 `align: justify`、`hyperlink`、`altText`、`objectName`、图片 `rounding`（椭圆裁切）。
-- **仅预览**：`lineCap`/`lineJoin`、图片 `cornerRadius`、形状 `adjust`（PptxGenJS 无通用调整值入口）、
+  段前段后距、文本 `align: justify`、`hyperlink`、`altText`、`objectName`。
+- **仅预览**：`lineCap`/`lineJoin`、形状 `adjust`（PptxGenJS 无通用调整值入口）、
   `ellipsis`（PPTX 无截断，导出后文字会溢出而不是显示 …）。
 - **近似**：渐变压平、`stealth/diamond/oval` 箭头头部造型、`image-svg` 栅格化、
   `adjust` 未覆盖时的星形 `hf`/`vf` 缩放、文字 `glow`（预览用零偏移阴影近似）。
@@ -95,14 +100,14 @@
 2. `make_preview`：自包含网页预览、文字回写和浏览器端导出。
 3. `build_pptx`：严格转换、OOXML 修复和转换报告。
 4. `check_preview`：真实 Chrome/Edge 渲染、资源加载、实测文字高度，支持输出逐页 PNG。`build_all --check-browser` 可接入该检查。
-5. 可用 PowerPoint/LibreOffice 时，将 PPTX 渲染为图片，与网页截图核对。原生图表的标签避让和字体抗锯齿允许小差异，缺元素、数据失真和溢出不允许。
+5. 在 Windows 上可用 [`tools/check_powerpoint.ps1` 的对照命令](cli.md)自动核对文本框内容和行数，再逐页比对两端截图。其他环境可用 LibreOffice 等渲染后核对。原生图表的标签避让和字体抗锯齿允许小差异，缺元素、数据失真和溢出不允许。
 
 回归测试分工：
 
 - `npm test`：先检查仓库低层级结构，再执行 `smoke` / `shapes` / `semantic-layouts` / `integration` / `parity` / `regressions` / `tooling`，均不依赖浏览器。
   - `shapes`：91 个形状的几何自检（坐标必须落在包围盒内、曲线上点严格校验、`exact` 分类分布）与**文档防漂移**。
   - `parity`：选项映射 + 能力注册表 + **真实生成的 OOXML 断言**（preset 名、adj 调整值、`srcRect` 裁切百分比、
-    `strike`、`wrap`、对象名、虚线、箭头头部，以及图表 `c:max`/`c:majorGridlines`/`c:barDir`/`c:holeSize`/`c:smooth`）——"原生文件正确"的唯一证据。
+    `strike`、`wrap`、对象名、虚线、箭头头部，以及图表 `c:max`/`c:majorGridlines`/`c:barDir`/`c:holeSize`/`c:smooth`）。
   - 每个受支持的图表选项都必须在能力注册表登记，`parity` 会逐个断言，防止新增选项时漏掉一致性声明。
   - `tooling`：环境诊断、跨平台 npm 定位、可复现归档、白名单与哈希、失败报告与旧验收报告失效。
 - `npm run test:browser`：额外执行真实浏览器改字导出与 CSS 提取。
@@ -113,5 +118,4 @@
 
 默认 `fontScale:0.75` 对应视觉等大。旧版统一缩小字体的行为可用 `fontScale:0.6666666667` 显式恢复。静态高度估算不能替代实际字体测量，测量通过也不能保证另一台电脑上的字体完全相同。
 
-**文字换行是当前唯一无法靠架构消除的不一致源**：Konva 与 PowerPoint 是两套文本引擎，
-`estimateWrappedHeight` 只做估算。这是校验通过后仍必须实际打开 PPTX 核对的首要原因。
+Konva 与 PowerPoint 使用不同的排版引擎。`estimateWrappedHeight` 只做估算，仍需检查真实换行、图表标签位置和表格行高。

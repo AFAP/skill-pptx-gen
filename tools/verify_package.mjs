@@ -61,7 +61,7 @@ try {
   const doctor = [join(skill, 'tools/doctor.mjs'), ['--json', '--require-svg', ...(options.checkBrowser ? ['--require-browser'] : [])]];
   verification.environment = JSON.parse(await run(...doctor, skill, { capture: true }));
   assert.equal(verification.environment.ok, true);
-  const resolved = JSON.parse(await run('--input-type=module', ['-e', "console.log(JSON.stringify(['jszip','pptxgenjs','sharp'].map(name => import.meta.resolve(name))))"], skill, { capture: true }));
+  const resolved = JSON.parse(await run('--input-type=module', ['-e', "console.log(JSON.stringify(['image-size','jszip','pptxgenjs','sharp'].map(name => import.meta.resolve(name))))"], skill, { capture: true }));
   // Resolved URLs must refer to this extracted installation, never the checkout.
   const { fileURLToPath } = await import('node:url');
   for (const url of resolved) assert.ok(fileURLToPath(url).startsWith(join(skill, 'node_modules') + (process.platform === 'win32' ? '\\' : '/')), '依赖解析到了解压包之外');

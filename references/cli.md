@@ -29,6 +29,18 @@ node tools/check_preview.mjs preview.html --json --screenshots output/slides
 
 `--allow-partial` 仅限用户明确接受的不完整调试输出。
 
+## 对照网页和 PowerPoint
+
+在具备 Chrome 或 Edge 以及桌面版 PowerPoint 的 Windows 环境下，可对同一次本地构建生成的可信文件执行以下命令。普通构建无需安装 Office。
+
+```powershell
+./tools/check_powerpoint.ps1 -Pptx output/deck.pptx -Preview output/deck.preview.html -OutputDir output/review
+```
+
+脚本以只读副本打开 PPTX，在 `web/` 与 `powerpoint/` 各生成一组 1280 × 720 截图。页数不符、文本框缺失或文字不同会导致检查失败。换行数差异和可能的文本溢出记为告警。核对 `comparison.json` 与两组同页图片，特别留意图表标签、表格、图片裁切与字体替换。自动比对范围为独立文本框，不含图表和表格内部文字。
+
+只要浏览器侧数据时，可运行 `node tools/check_preview.mjs output/deck.preview.html --layout output/web.json`，保存逐页文本框名称、文字、行数和告警。
+
 ## 预览改字闭环
 
 1. 打开 `*.preview.html`，双击可回写文字修改，导出 PPTX 或下载新 `deck.json`。
@@ -37,3 +49,9 @@ node tools/check_preview.mjs preview.html --json --screenshots output/slides
 4. 普通图片仅改变显示尺寸时沿用已内嵌资源；SVG 栅格缓存按源与尺寸校验。
 5. 下载稿保留原始主题令牌、版式和宏，但不会连同外部资源打包。继续构建时替换原位置源文件，或使用有效 `--base-dir`；需要跨目录携带时同时复制图片资源。
 6. 浏览器不会静默覆盖原文件。继续迭代使用下载稿，不把生成的 HTML 重新喂给模型，也不直接改编译稿。
+
+## 逐页提出改稿意见
+
+用工具栏的「跳到页面」定位幻灯片，展开该页下方的「写改稿意见」。写完点击「复制改稿清单」，将含页码和标题的意见发回对话。剪贴板访问受限时，预览会打开已选中文本的清单供手动复制。
+
+意见在当前打开的预览中暂存，关闭前复制即可保留。文字改动和逐页意见可以一起使用，`--no-edit` 预览也可写意见。

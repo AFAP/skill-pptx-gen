@@ -1,6 +1,6 @@
-# ppt-gen
+# PPT 生成器
 
-让 AI 用受约束网页或 Creative/Compact DSL 自由创作页面，再转成可检查的 Konva 网页预览和可编辑 PPTX。项目重点是让模型拥有构图自由，同时用统一 primitive scene 保证转换完整性与一致性；不承诺任意网页/CSS 的像素级无损转换。
+`ppt-gen` 从主题、文档、数据或参考图开始创作。用一份 `deck.json` 生成可改字的网页预览和可编辑的 PowerPoint 文件，改稿后还能重新构建并核对两端效果。
 
 ## 管线
 
@@ -26,17 +26,15 @@ WebSlide HTML ──┘                           └─> PptxGenJS ─> PPTX + 
 npm ci
 node tools/doctor.mjs
 
-# 23 页 AI 创意示例：校验、预览、PPTX、报告一次生成
-node tools/build_all.mjs examples/南京埃斯顿深度研究报告-AI创意版.deck.json -o output
-
-# 受约束网页先提取为 deck，再构建
-node tools/html_to_deck.mjs path/to/slides.html -o output/webslide.json
-node tools/build_all.mjs output/webslide.json -o output
+# 从海上风电月报源稿生成网页预览、可编辑 PPTX 和转换报告
+node tools/build_all.mjs examples/wind.deck.json -o output
 ```
 
 生成物包括 `*.preview.html`、`*.pptx`、`*.report.json` 和记录源文件/产物 SHA-256 的 `*.build.json`。各步骤使用同一源快照，全部成功才发布；构建失败会保留上一套完整产物。最终交付要求报告的 `failed`、`skipped` 均为 0。
 
 预览页默认支持双击有明确源路径的文字修改，可下载保留主题令牌和语义结构的新 `deck.json`，也可直接在浏览器导出 PPTX。循环序号、混合插值等派生文字为只读，避免错误回写；浏览器不会自动覆盖原始源文件。纯审阅可给 `make_preview` 传 `--no-edit`。
+
+预览工具栏支持按页跳转，每页下方可写改稿意见并复制带页码和标题的清单。创作时可从主题、现成材料或参考稿起步，按会场汇报或会后传阅试排关键页。见 [起稿与试排](references/brief-to-design.md)。
 
 改字会保留原数据类型，重新编译整套场景，同步刷新依赖该字段的文字和几何；不合法的输入不会保存。浏览器与 CLI 共用编译、导出和 OOXML 修复模块。
 
@@ -53,14 +51,35 @@ npm run release:verify -- dist/ppt-gen.zip --check-browser
 
 仓库与市场 ZIP 都采用低层级结构（`根目录/资源目录/文件`）：工具平铺在 `tools/`，测试及输入平铺在 `tests/`，示例及图片平铺在 `examples/`。`npm run check:layout` 防止维护目录重新嵌套，测试和打包也会执行该检查；ZIP 另查目录深度与相对 import 完整性，本地验收后还需通过平台解析。
 
-## 完整展示示例
+## 三套可编辑样板
 
-[南京埃斯顿深度研究报告-AI创意版.deck.json](examples/南京埃斯顿深度研究报告-AI创意版.deck.json) 把同目录研究报告重构为 23 页内容驱动叙事。它不从固定模板出发，而是按每页的信息关系分别使用断裂曲线、竞争坐标、能力主轴、波形时间线、盈利桥、环形验证、激励阶梯、证据塔、情景扇面和风险树等构图；`styleClass/group/repeat/anchor` 负责压缩重复描述，最终仍统一编译为可编辑 primitive。
+| 早八咖啡 · 车站店早餐试卖 | 青瓷小展 · 釉里的天光 | 岬湾海上风电场 · 6 月运维月报 |
+| --- | --- | --- |
+| [![咖啡试卖四页总览](examples/coffee.png)](examples/coffee.png) | [![青瓷小展四页总览](examples/kiln.png)](examples/kiln.png) | [![运维月报四页总览](examples/wind.png)](examples/wind.png) |
+| 复古插画、分时段柱状图与盈亏测算 | 器物、釉面与制陶过程的近景导览 | 海上作业摄影、趋势折线图与运维表格 |
+| [PPTX](examples/coffee.deck.pptx) · [网页](examples/coffee.deck.preview.html) · [源稿](examples/coffee.deck.json) · [报告](examples/coffee.deck.report.json) | [PPTX](examples/kiln.deck.pptx) · [网页](examples/kiln.deck.preview.html) · [源稿](examples/kiln.deck.json) · [报告](examples/kiln.deck.report.json) | [PPTX](examples/wind.deck.pptx) · [网页](examples/wind.deck.preview.html) · [源稿](examples/wind.deck.json) · [报告](examples/wind.deck.report.json) |
 
-- [网页预览](examples/南京埃斯顿深度研究报告-AI创意版.html)：双击即可修改文字，也可下载修改后的 JSON。
-- [可编辑 PPTX](examples/南京埃斯顿深度研究报告-AI创意版.pptx)：297 个可编辑对象、1 张说明性图片、失败 0。
-- [23 页总览图](examples/南京埃斯顿深度研究报告-AI创意版-总览.png)：查看整套页面轮廓、节奏和布局变化。
-- [转换报告](examples/南京埃斯顿深度研究报告-AI创意版.report.json)：逐元素记录 editable/rasterized/failed 状态。
+点击缩略图查看 PowerPoint 实际渲染的四页总览。网页请下载到本地打开，可双击修改文字。重新构建时请将源稿与对应 JPG 放在同一目录。样板使用微软雅黑，青瓷标题使用华文宋体（STSong）。经营与运维数据均为模拟数据，[七张配图及生成提示词](docs/example-assets.md) 可供复用。
+
+## 核对网页和 PowerPoint
+
+在[网页改稿界面截图](screenshot/coffee-review.png)里，咖啡封面的“试卖计划”已改为“试卖方案”，下方还填写了一条改稿意见。可以直接导出修改后的源稿和 PPTX，也可以复制整套改稿清单。
+
+下面三组截图取自同一批样板。左侧是 Chrome 渲染的网页画布，右侧是桌面版 PowerPoint 打开 PPTX 后导出的同一页。点击图片可查看原尺寸。
+
+| Chrome 网页预览 | PowerPoint 实际效果 |
+| --- | --- |
+| [![咖啡第 2 页，柱状图与时间标签](screenshot/coffee-chart-web.png)](screenshot/coffee-chart-web.png) | [![咖啡第 2 页，原生柱状图](screenshot/coffee-chart-powerpoint.png)](screenshot/coffee-chart-powerpoint.png) |
+| [![青瓷第 3 页，釉面特写与标题换行](screenshot/kiln-glaze-web.png)](screenshot/kiln-glaze-web.png) | [![青瓷第 3 页，图片裁切与标题换行](screenshot/kiln-glaze-powerpoint.png)](screenshot/kiln-glaze-powerpoint.png) |
+| [![风电第 3 页，停机时间明细](screenshot/wind-table-web.png)](screenshot/wind-table-web.png) | [![风电第 3 页，原生表格](screenshot/wind-table-powerpoint.png)](screenshot/wind-table-powerpoint.png) |
+
+在装有 Chrome 或 Edge 以及桌面版 PowerPoint 的 Windows 上，运行快速开始的构建命令后，可继续执行以下检查。
+
+```powershell
+./tools/check_powerpoint.ps1 -Pptx output/wind.deck.pptx -Preview output/wind.deck.preview.html -OutputDir output/review
+```
+
+检查结果见 `output/review/comparison.json`。脚本比较页数、文本框内容和行数，提示可能的文字溢出。对照 `web/` 与 `powerpoint/` 下的同页截图，检查图片裁切、表格、图表标签和字体。详见 [命令与编辑](references/cli.md)。
 
 ## 输入方式
 
@@ -145,14 +164,12 @@ npm run test:browser
 
 ## 一致性边界
 
-网页与 PPTX 共用编译后的 DSL，但浏览器、PowerPoint 和 WPS 的字体度量与图表渲染并不相同，因此项目保证的是可追踪转换和明确降级，而不是虚假的像素级承诺。完整能力矩阵见 [转换一致性契约](references/parity-contract.md)。
+两端使用相同的排版数据。浏览器、PowerPoint 和 WPS 的字体度量与图表布局仍可能不同。校验器根据 `core/capabilities.mjs` 提示单端能力与近似效果，详细范围见 [转换一致性契约](references/parity-contract.md)。
 
-“哪些字段两端一致”由 `core/capabilities.mjs` 声明——它是唯一真相源，校验器据此**自动**为所有
-单向字段生成告警。历史上"预览画了、PPTX 丢了"的字段（`strike`、`lineBeginArrowType`、`bgRadius`、
-`wrap:false`、线条缺省色）已全部打通，`tests/parity.mjs` 会断言这一点以防回退。
-本轮又打通了三处：文字 `outline`/`glow`（导出 `<a:ln>`/`<a:glow>`，预览画描边与柔光）、
-表格 `borderColor`（导出 PPT 原生单元格边框），以及一批原本"只在注册表里存在"的 PPTX 文字版式
-（`fit`/`vert`/`highlight`/上下标/段前段后距现在真的写进原生文件）。
+- **图片** 按原始宽高比计算居中裁切或完整显示，支持指定裁切区域。圆角和椭圆裁切保留为可替换的 PowerPoint 图片。
+- **文字** 按字号和行高计算固定行距，保留负字距和小数字距。浏览器会检查实测文字溢出。
+- **图表** 两端按标题、图例和坐标轴字号预留空间。堆叠柱形图分别累计正负值，百分比图按 PowerPoint 的数值单位导出。
+- **表格** 统一默认边框色、底色和单元格左右留白。导出后可在 PowerPoint 中编辑单元格。
 
 默认字号换算已校正为 `px × 0.75 = pt`，避免导出后文字整体缩小。旧稿需要保持原字号时，在主题对象中显式设置 `fontScale: 0.6666666667`。文字换行和原生图表仍需实际打开 PPTX 核对。
 
@@ -190,5 +207,6 @@ npm run test:browser
 - `tests/parity.mjs`：选项映射 + 能力注册表 + 真实 OOXML 断言（preset/adj/srcRect/strike/wrap/对象名/虚线/箭头）。
 - `tools/check_preview.mjs`：真实浏览器渲染诊断与逐页截图。
 - `tests/fixture-deck.mjs` / `tests/fixture-webslide.html`：独立的版式、图表和 HTML 工程输入，不依赖公开示例的命名或页数。
-- `examples/`：原始研究报告、23 页创意案例及其交付物。
-- `screenshot/`：历史实测截图，用于确认网页改字和 PowerPoint/WPS 对象可编辑。
+- `tools/check_powerpoint.ps1` 在 Windows 上生成网页和 PowerPoint 对照截图，检查文本差异。
+- `examples/` 收录咖啡试卖、青瓷导览和风电运维三套源稿、配图与可编辑成品。
+- `screenshot/` 收录网页改稿界面、三套样板的 Chrome 与 PowerPoint 逐页对照图，以及历史实测截图。

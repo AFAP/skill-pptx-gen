@@ -1,26 +1,34 @@
 ---
 name: ppt-gen
-description: 把内容、文档、数据或报告制作成可编辑的 PPTX。用于制作 PPT、幻灯片、演示文稿、slide deck，或根据参考图还原版式；支持网页预览改字和再次导出。
-version: "2.4.0"
-display_name: AI PPT 生成器
-display_name_en: AI PPT Generator
+description: 把主题、文档、数据或参考图做成可编辑的 PPTX。用于制作 PPT、幻灯片、演示文稿和 slide deck，支持按使用场景试排设计、网页预览改字、逐页改稿与导出。
+version: "2.5.0"
+display_name: PPT 生成器
+display_name_en: PPT Generator
 category: office
 author: 阿富
-description_zh: "把报告、文档和数据整理成可编辑 PPT，支持参考图版式还原、网页预览改字与导出；本地有生图技能时可按需生成局部配图。文字、形状、图表和表格可继续编辑，并附转换检查报告。"
-description_en: "Turn reports, documents and data into editable PowerPoint slides. Recreate reference layouts, edit text in a web preview and optionally use an available local image-generation skill for illustrations. Export PPTX with a conversion report."
+description_zh: "从一个主题、现成材料或参考图起稿，按会场汇报、会后传阅等场景设计可编辑 PPT。支持样页试排、网页改字、逐页改稿清单与 PPTX 导出。"
+description_en: "Create editable PowerPoint slides from a topic, source material, or a visual reference. Try sample layouts for live delivery or independent reading, edit text in a browser preview, collect page-specific feedback, and export PPTX."
 examples_zh:
+  - "把这份季度报告做成管理层汇报，先试排一页会场版和一页传阅版，我想看看哪种更合适。"
   - "把这份报告整理成 10 页管理层汇报，保留关键数据与来源；本地有生图技能时按需配插画，交付可编辑 PPT 和网页预览。"
   - "参考这张截图还原一页 PPT，标题、正文和主要图形保持可编辑，复杂背景可以局部使用图片。"
   - "把这组季度数据做成 5 页分析汇报，使用可编辑图表，说明主要变化，并提供可改字的网页预览。"
 examples_en:
+  - "Turn this quarterly report into an executive deck. Show me a sample slide for live delivery and one for sharing so I can choose."
   - "Turn this report into a 10-slide executive presentation. Preserve key data and sources, use a local image-generation skill for suitable illustrations if available, and deliver editable PPTX plus a web preview."
   - "Recreate this reference screenshot as a slide. Keep text and key shapes editable; use images for complex background details."
   - "Create a 5-slide analysis from this quarterly data, with editable charts, key findings and a web preview where I can edit text."
 ---
 
-# 可编辑 PPT 创作
+# PPT 生成器
 
 根据内容关系决定叙事和构图，通过统一编译器生成网页预览与 PPTX。默认用 Creative DSL；需要普通清单或快速交付时可用 Compact，同一套幻灯片可以混用。
+
+## 从用户手上的材料开始
+
+判断用户是只有一个主题、已经有材料、想沿用参考风格，还是在修改现有稿。结合已有信息确定受众、用途和篇幅。需求明确时直接制作。信息不足时给出合理假设，只有不同选择会显著改变内容和版式时才简短澄清。
+
+需要策划内容或选设计时读 [起稿与试排](references/brief-to-design.md)。会场汇报优先让观众一眼看到结论和证据，独立传阅保留足够的解释和来源。用户想先看设计时，用同一份内容试排关键页，并提供直接生成整套的路径。
 
 ## 开始前
 
@@ -31,7 +39,7 @@ node tools/doctor.mjs
 # 缺少基础依赖时：npm ci
 ```
 
-Node.js 要求 **≥20.9.0**。需要 SVG 时预检加 `--require-svg`；需要 HTML 提取或浏览器实测时加 `--require-browser`，可同时使用。先解决必需能力的错误，再开始创作；诊断与安装方式见 [故障排查](references/troubleshooting.md)。
+Node.js 要求 **≥20.9.0**。需要 SVG 时预检加 `--require-svg`；需要浏览器实测时加 `--require-browser`，可同时使用。先解决必需能力的错误，再开始创作；诊断与安装方式见 [故障排查](references/troubleshooting.md)。
 
 创作前同时查看当前 agent 的技能清单或技能发现工具：若本地有可调用的生图技能，读取其说明，并在适合的页面主动生成局部插画、场景或背景素材；没有则按现有方式继续。生图不是运行依赖，`doctor` 不负责检测 agent 技能。选页、提示词与图片落地见 [按需生图](references/image-generation.md)。
 
@@ -43,7 +51,7 @@ Node.js 要求 **≥20.9.0**。需要 SVG 时预检加 `--require-svg`；需要 
 | --- | --- |
 | 关键结论、机制、关系或自由构图（Creative DSL） | [DSL 规范](references/dsl-schema.md)，用 `styleClass/group/repeat/anchor` 复用结构 |
 | 普通目录、章节、列表（Compact） | [语义版式](references/layout-dsl.md) |
-| HTML/CSS 构图或已有网页（WebSlide） | [WebSlide 协议](references/webslide.md)，只提取显式 `data-ppt` 节点 |
+| 技能内部需要用 CSS 试排（WebSlide） | [WebSlide 协议](references/webslide.md)，只提取显式 `data-ppt` 节点 |
 | 长文档、多章节报告 | [内容拆页](references/content-to-deck.md) |
 | 参考图风格或精确复刻 | [参考图分析](references/reference-image-analysis.md)，按用户意图选择重新构图或复刻模式 |
 | 本地有生图技能，部分页面适合插画、场景或氛围背景 | [按需生图](references/image-generation.md)，生成局部素材并叠加可编辑内容 |
@@ -57,12 +65,7 @@ Node.js 要求 **≥20.9.0**。需要 SVG 时预检加 `--require-svg`；需要 
 
 1. 多页或长文档先做简短页面计划，写清每页结论、证据和表达方式；单页无需额外计划文件。
 2. 建立共享主题与样式，按内容选择入口。保留用户要求覆盖的内容；事实、推断和假设分清，不为装饰编造数据。
-3. HTML 先提取，其余入口直接保存为 `deck.json`：
-
-   ```bash
-   node tools/html_to_deck.mjs /absolute/slides.html -o /absolute/deck.json
-   ```
-
+3. 直接从用户提供的主题、内容或参考图创作 `deck.json`。网页预览和可编辑 PPTX 由同一份源稿生成。
 4. 一键严格构建：
 
    ```bash
@@ -71,8 +74,8 @@ Node.js 要求 **≥20.9.0**。需要 SVG 时预检加 `--require-svg`；需要 
 
    可用 Chrome/Edge 时加 `--check-browser`；逐页 PNG 可用 `node tools/check_preview.mjs /absolute/output/deck.preview.html --screenshots /absolute/output/slides` 导出。
 
-5. 检查整套缩略图和逐页全尺寸预览，处理或说明每条告警。报告的 `failed`、`skipped` 必须均为 0。实际渲染 PPTX 检查字体、换行和图表；缺少对应环境时明确说明未完成的视觉检查。
-6. 交付 PPTX、预览和转换报告，并保留源 JSON 供后续修改。校验通过不代表内容或构图已经合格。
+5. 检查整套缩略图和逐页全尺寸预览，处理或说明每条告警。报告的 `failed`、`skipped` 必须均为 0。在装有 PowerPoint 的 Windows 上可按[命令与编辑](references/cli.md)运行 `tools/check_powerpoint.ps1` 核对文字与行数。对照两端截图检查字体、图片、表格和图表标签。缺少对应环境时明确说明未完成的视觉检查。
+6. 交付 PPTX、预览和转换报告，并保留源 JSON 供后续修改。说明用户可在预览中跳页、改字，或复制逐页改稿清单继续迭代。
 
 ## 必要边界与修改
 
