@@ -92,7 +92,14 @@ try {
   const preview = await readFile(join(output, 'acceptance.preview.html'), 'utf8');
   const scene = JSON.parse(preview.match(/let DECK = (.*);/)[1]);
   assert.ok(scene.slides[0].elements.find(el => el.elType === 'image')._data.startsWith('data:image/png;base64,'));
-  verification = { ...verification, ok: true, browserChecked: build.browserChecked, summary: report.summary };
+  console.log('检查 8 页风格样稿和随包图片');
+  const sample = join(skill, 'references/design-samples.deck.json');
+  await run(join(skill, 'tools/build_all.mjs'), [sample, '-o', output, ...(options.checkBrowser ? ['--check-browser'] : [])], skill);
+  const sampleReport = JSON.parse(await readFile(join(output, 'design-samples.deck.report.json'), 'utf8'));
+  assert.equal(sampleReport.slides.length, 8);
+  assert.equal(sampleReport.summary.failed + sampleReport.summary.skipped, 0);
+  assert.deepEqual(sampleReport.design.suggestions, []);
+  verification = { ...verification, ok: true, browserChecked: build.browserChecked, summary: report.summary, designSample: sampleReport.summary };
   console.log('✅ 解压安装与构建验收通过');
 } catch (error) {
   verification.error = error.message;

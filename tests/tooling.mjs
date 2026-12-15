@@ -35,6 +35,12 @@ try {
   assert.ok(contents.has('tools/browser-bundle.mjs'));
   assert.ok(contents.has('tools/environment.mjs'));
   assert.ok(contents.has('tools/check_powerpoint.ps1'));
+  assert.ok(contents.has('tools/preview-shell.mjs'));
+  const samples = JSON.parse(contents.get('references/design-samples.deck.json'));
+  assert.equal(samples.slides.length, 8);
+  for (const el of samples.slides.flatMap(s => s.elements).filter(e => e.elType === 'image')) {
+    assert.ok(contents.has(el.path.replace(/^\.\.\//, '')), 'missing bundled reference image ' + el.path);
+  }
   const packaged = JSON.parse(contents.get('package.json'));
   assert.equal(packaged.version, manifest.version);
   assert.ok(packaged.scripts.doctor);

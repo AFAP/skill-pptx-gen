@@ -1,6 +1,6 @@
 /** Page navigation and feedback for the self-contained preview. */
 
-function pageLabel(slide, index) {
+export function pageLabel(slide, index) {
   let heading;
   for (const element of slide.elements) {
     if (element.elType !== 'text' || element.opacity === 0 || !String(element.text ?? '').trim()) continue;
@@ -16,7 +16,7 @@ function pageLabel(slide, index) {
   return page + ' · ' + (title.length > 60 ? title.slice(0, 60) + '…' : title);
 }
 
-export function createPreviewReview({ toolbar, picker, copyButton, dialog, copyText }) {
+export function createPreviewReview({ toolbar, picker, copyButton, dialog, copyText, onNotes, jump }) {
   const notes = new Map();
   const expandedPages = new Set();
   let pages = [];
@@ -28,9 +28,7 @@ export function createPreviewReview({ toolbar, picker, copyButton, dialog, copyT
 
   picker.addEventListener('change', () => {
     if (picker.value === '') return;
-    const { holder } = pages[Number(picker.value)];
-    const top = holder.getBoundingClientRect().top + window.scrollY - toolbar.offsetHeight - 12;
-    window.scrollTo(0, top);
+    jump(Number(picker.value));
     picker.value = '';
   });
 
@@ -72,6 +70,7 @@ export function createPreviewReview({ toolbar, picker, copyButton, dialog, copyT
         else notes.delete(index);
         action.textContent = note ? '已写意见' : '写改稿意见';
         refreshCopyButton();
+        onNotes?.();
       });
       review.addEventListener('toggle', () => {
         if (review.open) expandedPages.add(index);
@@ -84,5 +83,15 @@ export function createPreviewReview({ toolbar, picker, copyButton, dialog, copyT
     refreshCopyButton();
   }
 
-  return { mount };
+  function restore(entries) {
+    notes.clear();
+    expandedPages.clear();
+    for (const [index, note] of entries) {
+      if (!pages[index] || typeof note !== 'string') continue;
+      notes.set(index, note);
+      expandedPages.add(index);
+    }
+    refreshCopyButton();
+  }
+  return { mount, restore, snapshot: () => [...notes] };
 }

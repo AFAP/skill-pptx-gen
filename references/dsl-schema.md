@@ -312,6 +312,19 @@ Konva 预览与 PPTX 导出自动一致：
   （建议用 `$1`…`$9` 或显式色值；宏不会循环取 palette）。
 - `rInner` 缺省为 `rOuter × 0.72`；`fill` 缺省为硬编码的 `#4A90E2`（不是主题色），建议显式指定。
 
+### elementOverrides — 预览编辑的单个对象
+
+网页工具栏将样式和图片改动保存在对应页的 `elementOverrides` 数组里，按页内唯一 `id` 匹配展开后的对象。每个对象只有一条记录。文字内容仍通过原有 `sourcePath` 回写。建议为可编辑对象提供稳定的 ID。
+
+```json
+"elementOverrides": [
+  { "id": "heading", "elType": "text", "fontSize": 42, "fill": "#125234", "bold": true, "align": "left" },
+  { "id": "photo", "elType": "image", "sizing": { "type": "crop", "x": 0.25, "y": 0, "width": 0.5, "height": 1 } }
+]
+```
+
+文字还可调整 `italic` 和 `underline`。换图以 PNG 或 JPEG 的 data URI 写入 `data` 字段。编译器在布局和重复项展开后应用修改，保留原始样式类与模板。需要恢复默认样式时删去对应记录。重排或删除对象时核对 ID，失效的目标会报错。
+
 ### chart — 图表（导出为真实可编辑图表）
 ```json
 {"elType":"chart","chartType":"bar|line|pie|doughnut|area|radar|scatter",

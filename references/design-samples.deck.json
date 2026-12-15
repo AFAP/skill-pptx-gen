@@ -1,0 +1,1032 @@
+{
+  "dslVersion": 3,
+  "meta": {
+    "title": "八种演示风格与构图示例",
+    "author": "AI PPT 生成器"
+  },
+  "theme": "clean-minimal",
+  "styleClasses": {
+    "headline": {
+      "bold": true,
+      "lineHeight": 1.15,
+      "role": "title"
+    },
+    "digit": {
+      "fontFamily": "Arial",
+      "bold": true,
+      "lineHeight": 1
+    },
+    "kicker": {
+      "bold": true,
+      "letterSpacing": 2,
+      "role": "eyebrow"
+    },
+    "copy": {
+      "lineHeight": 1.55
+    },
+    "foot": {
+      "role": "source"
+    },
+    "serif": {
+      "fontFamily": "STSong",
+      "lineHeight": 1.18
+    }
+  },
+  "slides": [
+    {
+      "id": "clean-minimal",
+      "background": "#FFFFFF",
+      "role": "content",
+      "notes": "clean-minimal · 极简商务。标题提出服务承诺，右侧用一个数字标记目标，底部依时间写清责任。投屏时先读标题与目标，再讨论三步分工。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "series",
+          "text": "客户体验改进计划",
+          "x": 72,
+          "y": 52,
+          "width": 530,
+          "height": 38,
+          "fontSize": 21,
+          "fill": "#2563EB",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "heading",
+          "text": "退款到账，\n让顾客少等一天",
+          "x": 70,
+          "y": 152,
+          "width": 667,
+          "height": 193,
+          "fontSize": 76,
+          "fill": "#111827",
+          "verticalAlign": "middle",
+          "styleClass": "headline"
+        },
+        {
+          "elType": "text",
+          "id": "detail",
+          "text": "从仓库签收到原路退款到账，\n目标从 48 小时缩短到 24 小时。",
+          "x": 74,
+          "y": 367,
+          "width": 613,
+          "height": 93,
+          "fontSize": 27,
+          "fill": "#485568",
+          "verticalAlign": "middle",
+          "styleClass": "copy"
+        },
+        {
+          "elType": "text",
+          "id": "target",
+          "text": "24",
+          "x": 744,
+          "y": 110,
+          "width": 302,
+          "height": 262,
+          "fontSize": 206,
+          "fill": "#2258DF",
+          "verticalAlign": "middle",
+          "styleClass": "digit",
+          "align": "right"
+        },
+        {
+          "elType": "text",
+          "id": "unit",
+          "text": "小时",
+          "x": 1067,
+          "y": 249,
+          "width": 150,
+          "height": 72,
+          "fontSize": 52,
+          "fill": "#2258DF",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "unit-detail",
+          "text": "退款到账目标",
+          "x": 800,
+          "y": 374,
+          "width": 389,
+          "height": 46,
+          "fontSize": 27,
+          "fill": "#243650",
+          "verticalAlign": "middle",
+          "align": "center"
+        },
+        {
+          "elType": "shape-rect",
+          "id": "rule",
+          "x": 72,
+          "y": 516,
+          "width": 1134,
+          "height": 2,
+          "fill": "#CEDAF3"
+        },
+        {
+          "elType": "text",
+          "id": "time-0",
+          "text": "签收后 2 小时内",
+          "x": 74,
+          "y": 539,
+          "width": 353,
+          "height": 42,
+          "fontSize": 25,
+          "fill": "#2258DF",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "task-0",
+          "text": "仓库上传验收结果",
+          "x": 74,
+          "y": 588,
+          "width": 352,
+          "height": 40,
+          "fontSize": 23,
+          "fill": "#263449",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "time-1",
+          "text": "签收后 6 小时内",
+          "x": 465,
+          "y": 539,
+          "width": 353,
+          "height": 42,
+          "fontSize": 25,
+          "fill": "#2258DF",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "task-1",
+          "text": "客服处理异常订单",
+          "x": 465,
+          "y": 588,
+          "width": 352,
+          "height": 40,
+          "fontSize": 23,
+          "fill": "#263449",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "time-2",
+          "text": "签收后 24 小时内",
+          "x": 856,
+          "y": 539,
+          "width": 353,
+          "height": 42,
+          "fontSize": 25,
+          "fill": "#2258DF",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "task-2",
+          "text": "财务核对到账记录",
+          "x": 856,
+          "y": 588,
+          "width": 352,
+          "height": 40,
+          "fontSize": 23,
+          "fill": "#263449",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "服务流程示例，时间为模拟目标。",
+          "x": 74,
+          "y": 665,
+          "width": 900,
+          "height": 30,
+          "fontSize": 16,
+          "fill": "#566581",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "navy-report",
+      "background": "#F7F6F3",
+      "role": "content",
+      "notes": "navy-report · 咨询分析。用文字给出判断，柱形图提供分时段证据，右侧放一个可操作的排班建议。模拟新增客流合计 100 人，午后占 52%。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "series",
+          "text": "门店运营研究     /     周末客流",
+          "x": 64,
+          "y": 40,
+          "width": 850,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#A8380B",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "周末新增客流，过半集中在午后两小时",
+          "x": 60,
+          "y": 96,
+          "width": 1170,
+          "height": 82,
+          "fontSize": 53,
+          "fill": "#0C1B2E",
+          "verticalAlign": "middle",
+          "styleClass": "headline"
+        },
+        {
+          "elType": "shape-rect",
+          "id": "rule",
+          "x": 63,
+          "y": 201,
+          "width": 1154,
+          "height": 2,
+          "fill": "#0C1B2E"
+        },
+        {
+          "elType": "text",
+          "id": "ylabel",
+          "text": "本月周末日均新增到店人数（人）",
+          "x": 65,
+          "y": 237,
+          "width": 688,
+          "height": 48,
+          "fontSize": 23,
+          "fill": "#35485F",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "chart",
+          "id": "visitors",
+          "chartType": "bar",
+          "x": 58,
+          "y": 297,
+          "width": 692,
+          "height": 296,
+          "labels": [
+            "10–12 时",
+            "12–14 时",
+            "14–16 时",
+            "16–18 时"
+          ],
+          "data": [
+            {
+              "name": "新增人数",
+              "values": [
+                12,
+                18,
+                52,
+                18
+              ]
+            }
+          ],
+          "chartColors": [
+            "#183C5E"
+          ],
+          "showValue": true,
+          "dataLabelFontSize": 17,
+          "dataLabelFontBold": true,
+          "dataLabelColor": "#0C1B2E",
+          "catAxisLabelFontSize": 14,
+          "catAxisLabelColor": "#27374C",
+          "valAxisMaxVal": 64
+        },
+        {
+          "elType": "text",
+          "id": "share",
+          "text": "52%",
+          "x": 822,
+          "y": 253,
+          "width": 393,
+          "height": 141,
+          "fontSize": 121,
+          "fill": "#B83F08",
+          "verticalAlign": "middle",
+          "styleClass": "digit"
+        },
+        {
+          "elType": "text",
+          "id": "call",
+          "text": "把机动班调到 14 至 16 时",
+          "x": 820,
+          "y": 407,
+          "width": 400,
+          "height": 59,
+          "fontSize": 28,
+          "fill": "#17233B",
+          "verticalAlign": "middle",
+          "bold": true,
+          "role": "insight"
+        },
+        {
+          "elType": "text",
+          "id": "action",
+          "text": "先在两家门店试行四周，\n记录排队时间和放弃排队人数。",
+          "x": 821,
+          "y": 486,
+          "width": 395,
+          "height": 86,
+          "fontSize": 23,
+          "fill": "#3C5067",
+          "verticalAlign": "middle",
+          "styleClass": "copy"
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "模拟数据。各时段与上月同类周末相比，日均合计增加 100 人。",
+          "x": 65,
+          "y": 650,
+          "width": 1130,
+          "height": 32,
+          "fontSize": 17,
+          "fill": "#536278",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "tech-dark",
+      "background": "#07111F",
+      "role": "content",
+      "notes": "tech-dark · 科技发布。左侧给出一个可测量的性能指标，右侧用原生折线呈现五次迭代。样本、统计口径和限制放在底部。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "series",
+          "text": "本地搜索引擎     /     性能演示",
+          "x": 68,
+          "y": 58,
+          "width": 880,
+          "height": 40,
+          "fontSize": 20,
+          "fill": "#69E6F5",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "离线搜索耗时降至百毫秒内",
+          "x": 65,
+          "y": 126,
+          "width": 1160,
+          "height": 94,
+          "fontSize": 65,
+          "fill": "#F8FAFC",
+          "verticalAlign": "middle",
+          "styleClass": "headline"
+        },
+        {
+          "elType": "text",
+          "id": "latency",
+          "text": "86",
+          "x": 65,
+          "y": 255,
+          "width": 270,
+          "height": 220,
+          "fontSize": 193,
+          "fill": "#22D3EE",
+          "verticalAlign": "middle",
+          "styleClass": "digit"
+        },
+        {
+          "elType": "text",
+          "id": "ms",
+          "text": "ms",
+          "x": 305,
+          "y": 355,
+          "width": 170,
+          "height": 96,
+          "fontSize": 68,
+          "fill": "#22D3EE",
+          "verticalAlign": "middle",
+          "styleClass": "digit"
+        },
+        {
+          "elType": "text",
+          "id": "desc",
+          "text": "95% 的查询在 86 毫秒内返回",
+          "x": 70,
+          "y": 498,
+          "width": 489,
+          "height": 48,
+          "fontSize": 26,
+          "fill": "#F0F7FF",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "plot-label",
+          "text": "各版本的第 95 百分位耗时（毫秒）",
+          "x": 594,
+          "y": 264,
+          "width": 624,
+          "height": 44,
+          "fontSize": 22,
+          "fill": "#BDCDDF",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "chart",
+          "id": "latencies",
+          "chartType": "line",
+          "x": 572,
+          "y": 326,
+          "width": 635,
+          "height": 247,
+          "labels": [
+            "v1.0",
+            "v1.1",
+            "v1.2",
+            "v1.3",
+            "v1.4"
+          ],
+          "data": [
+            {
+              "name": "查询耗时",
+              "values": [
+                268,
+                211,
+                175,
+                122,
+                86
+              ]
+            }
+          ],
+          "chartColors": [
+            "#22D3EE"
+          ],
+          "lineSize": 3,
+          "lineDataSymbolSize": 8,
+          "showValue": true,
+          "valAxisMinVal": 0,
+          "valAxisMaxVal": 330,
+          "dataLabelColor": "#F8FAFC",
+          "catAxisLineColor": "#45617E",
+          "catAxisLabelColor": "#C2D6E7",
+          "catAxisLabelFontSize": 13,
+          "dataLabelFontSize": 14,
+          "dataLabelFontBold": true
+        },
+        {
+          "elType": "shape-rect",
+          "id": "rule",
+          "x": 68,
+          "y": 613,
+          "width": 1144,
+          "height": 1,
+          "fill": "#425972"
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "模拟测试。同一台设备、10 万条本地记录，每版运行相同的 1,000 条查询。",
+          "x": 70,
+          "y": 641,
+          "width": 1130,
+          "height": 40,
+          "fontSize": 18,
+          "fill": "#A8B4C7",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "warm-editorial",
+      "background": "#FBF6EF",
+      "role": "content",
+      "notes": "warm-editorial · 杂志编辑。左侧大图保留操作细节，右侧用两段短文解释手势。换同类照片时保证双手和泥坯的接触点可见。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "kiln-studio",
+          "x": 56,
+          "y": 45,
+          "width": 570,
+          "height": 569,
+          "path": "../assets/reference-kiln-studio.jpg",
+          "altText": "示意图，陶工双手扶住旋转的泥坯",
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "credit",
+          "text": "拉坯时的手势   /   工坊示意图",
+          "x": 58,
+          "y": 632,
+          "width": 570,
+          "height": 43,
+          "fontSize": 18,
+          "fill": "#775641",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        },
+        {
+          "elType": "text",
+          "id": "series",
+          "text": "手艺笔记     04",
+          "x": 699,
+          "y": 74,
+          "width": 485,
+          "height": 41,
+          "fontSize": 21,
+          "fill": "#963C2C",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "指尖之下，\n碗壁渐薄",
+          "x": 694,
+          "y": 159,
+          "width": 520,
+          "height": 190,
+          "fontSize": 72,
+          "fill": "#6B2D2D",
+          "verticalAlign": "middle",
+          "styleClass": "serif",
+          "role": "title"
+        },
+        {
+          "elType": "shape-rect",
+          "id": "rule",
+          "x": 698,
+          "y": 392,
+          "width": 102,
+          "height": 3,
+          "fill": "#AF4E2F"
+        },
+        {
+          "elType": "text",
+          "id": "paragraph",
+          "text": "一只手从里面撑开泥坯，另一只手在外侧轻轻托住。",
+          "x": 699,
+          "y": 435,
+          "width": 485,
+          "height": 99,
+          "fontSize": 26,
+          "fill": "#342923",
+          "verticalAlign": "middle",
+          "styleClass": "copy"
+        },
+        {
+          "elType": "text",
+          "id": "last",
+          "text": "轮盘转动，双手缓缓上移。泥坯一点点升高，碗口也逐渐展开。",
+          "x": 699,
+          "y": 548,
+          "width": 491,
+          "height": 115,
+          "fontSize": 24,
+          "fill": "#5C4339",
+          "verticalAlign": "middle",
+          "styleClass": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ink-celadon",
+      "background": "#040E22",
+      "role": "section",
+      "notes": "ink-celadon · 东方美学。只用一件器物作主视觉。让读者先看到高光，再读左下角的问题。可作为过渡页，留几秒钟给观众观察。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "kiln-vase",
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "path": "../assets/reference-kiln-vase.jpg",
+          "altText": "深蓝背景上的青瓷瓶，釉面边缘映着白光",
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "chapter",
+          "text": "青瓷小展     /     第二章",
+          "x": 84,
+          "y": 90,
+          "width": 499,
+          "height": 44,
+          "fontSize": 20,
+          "fill": "#BDE7DE",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "光，落在釉上",
+          "x": 76,
+          "y": 235,
+          "width": 682,
+          "height": 132,
+          "fontSize": 90,
+          "fill": "#FFFDF7",
+          "verticalAlign": "middle",
+          "styleClass": "serif",
+          "role": "title"
+        },
+        {
+          "elType": "text",
+          "id": "question",
+          "text": "从瓶口看到瓶肩，\n沿着那道白光，青色有什么变化？",
+          "x": 86,
+          "y": 440,
+          "width": 592,
+          "height": 124,
+          "fontSize": 31,
+          "fill": "#BDE7DE",
+          "verticalAlign": "middle",
+          "styleClass": "copy"
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "器物与光线效果为示意。",
+          "x": 86,
+          "y": 641,
+          "width": 600,
+          "height": 35,
+          "fontSize": 17,
+          "fill": "#B6CDD6",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "retro-print",
+      "background": "#103C2D",
+      "role": "cover",
+      "notes": "retro-print · 创意插画。用暖黄插画与深绿文案区形成对照，标题、时段、价格均为独立文字。保留角色脸部与杯子，不要将促销文字画进图片。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "coffee-bar",
+          "x": 590,
+          "y": 0,
+          "width": 690,
+          "height": 720,
+          "path": "../assets/reference-coffee-bar.jpg",
+          "altText": "复古印刷风插画，围着格纹方巾的黑猫递来一杯咖啡",
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "brand",
+          "text": "早八咖啡     车站店",
+          "x": 62,
+          "y": 59,
+          "width": 473,
+          "height": 44,
+          "fontSize": 24,
+          "fill": "#FFF3CA",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "早班车前，\n来口热的。",
+          "x": 56,
+          "y": 171,
+          "width": 520,
+          "height": 203,
+          "fontSize": 83,
+          "fill": "#FFD13C",
+          "verticalAlign": "middle",
+          "styleClass": "headline",
+          "lineHeight": 1.11
+        },
+        {
+          "elType": "text",
+          "id": "bundle",
+          "text": "一杯拿铁 + 一个可颂",
+          "x": 63,
+          "y": 433,
+          "width": 509,
+          "height": 55,
+          "fontSize": 34,
+          "fill": "#FFF7DF",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "price",
+          "text": "18 元",
+          "x": 64,
+          "y": 515,
+          "width": 423,
+          "height": 86,
+          "fontSize": 63,
+          "fill": "#FFD13C",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "hours",
+          "text": "工作日早上 7 点至 9 点    ·    试卖示例",
+          "x": 65,
+          "y": 643,
+          "width": 511,
+          "height": 38,
+          "fontSize": 20,
+          "fill": "#FFF7DF",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "marine-engineering",
+      "background": "#F6FBFA",
+      "role": "content",
+      "notes": "marine-engineering · 工业工程。先交代时限，再让调度、仓储和复盘人员按行查任务。右侧环境图与文字分区，计划表保持为原生单元格。",
+      "elements": [
+        {
+          "elType": "image",
+          "id": "wind-boat",
+          "x": 823,
+          "y": 0,
+          "width": 457,
+          "height": 720,
+          "path": "../assets/reference-wind-boat.jpg",
+          "altText": "海上风电作业船靠近机组平台的俯视示意图",
+          "sizing": "cover"
+        },
+        {
+          "elType": "text",
+          "id": "kicker",
+          "text": "岬湾风电场     /     7 月运维计划",
+          "x": 56,
+          "y": 50,
+          "width": 711,
+          "height": 45,
+          "fontSize": 20,
+          "fill": "#006459",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "等船和等备件，目标少停机 24 小时",
+          "x": 54,
+          "y": 116,
+          "width": 746,
+          "height": 79,
+          "fontSize": 42,
+          "fill": "#033644",
+          "verticalAlign": "middle",
+          "styleClass": "headline"
+        },
+        {
+          "elType": "text",
+          "id": "target",
+          "text": "6 月因等船和等备件停机 144 小时。\n7 月要把这段时间控制在 120 小时以内。",
+          "x": 57,
+          "y": 211,
+          "width": 720,
+          "height": 86,
+          "fontSize": 23,
+          "fill": "#385C67",
+          "verticalAlign": "middle",
+          "styleClass": "copy",
+          "role": "insight"
+        },
+        {
+          "elType": "table",
+          "id": "schedule",
+          "x": 56,
+          "y": 330,
+          "width": 706,
+          "height": 241,
+          "align": "center",
+          "fontSize": 21,
+          "header": {
+            "enabled": true,
+            "fill": "#033644",
+            "color": "#FFFFFF"
+          },
+          "color": "#033644",
+          "borderColor": "#BDD6D1",
+          "stripeColor": "#E3F1EF",
+          "rows": [
+            [
+              "责任组",
+              "每周任务",
+              "核对时间"
+            ],
+            [
+              "调度组",
+              "确认下周船期",
+              "周一"
+            ],
+            [
+              "仓储组",
+              "更新缺货清单",
+              "周三"
+            ],
+            [
+              "运维组",
+              "汇总等待时长",
+              "周五"
+            ]
+          ]
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "虚构项目。时长按机组小时累计，每台机组每小时只计一次。",
+          "x": 57,
+          "y": 638,
+          "width": 742,
+          "height": 39,
+          "fontSize": 17,
+          "fill": "#385C67",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    },
+    {
+      "id": "academic-paper",
+      "background": "#FAF9F6",
+      "role": "content",
+      "notes": "academic-paper · 学术答辩。先展示样本和描述性结果，用前后对照表呈现测量差异。结尾写明证据边界，避免用组均值推断个体效果。",
+      "elements": [
+        {
+          "elType": "text",
+          "id": "series",
+          "text": "阅读实验     /     第三节     结果",
+          "x": 73,
+          "y": 45,
+          "width": 920,
+          "height": 45,
+          "fontSize": 20,
+          "fill": "#633E9C",
+          "verticalAlign": "middle",
+          "styleClass": "kicker"
+        },
+        {
+          "elType": "shape-rect",
+          "id": "rule",
+          "x": 71,
+          "y": 107,
+          "width": 1138,
+          "height": 2,
+          "fill": "#30224F"
+        },
+        {
+          "elType": "text",
+          "id": "headline",
+          "text": "练习组的朗读停顿次数下降更多",
+          "x": 68,
+          "y": 137,
+          "width": 1144,
+          "height": 97,
+          "fontSize": 59,
+          "fill": "#30224F",
+          "verticalAlign": "middle",
+          "styleClass": "serif",
+          "role": "title"
+        },
+        {
+          "elType": "text",
+          "id": "sample",
+          "text": "40 名学生分为两组，分别在四周练习前后朗读同一段材料。",
+          "x": 73,
+          "y": 243,
+          "width": 1117,
+          "height": 51,
+          "fontSize": 25,
+          "fill": "#57536A",
+          "verticalAlign": "middle"
+        },
+        {
+          "elType": "text",
+          "id": "table-name",
+          "text": "表 1   每百字平均停顿次数",
+          "x": 72,
+          "y": 332,
+          "width": 645,
+          "height": 48,
+          "fontSize": 23,
+          "fill": "#30224F",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "table",
+          "id": "study",
+          "x": 72,
+          "y": 396,
+          "width": 657,
+          "height": 170,
+          "align": "center",
+          "fontSize": 21,
+          "header": {
+            "enabled": true,
+            "fill": "#30224F",
+            "color": "#FFFFFF"
+          },
+          "color": "#30224F",
+          "borderColor": "#D5D0E1",
+          "stripeColor": "#EEEAF6",
+          "rows": [
+            [
+              "组别",
+              "人数",
+              "前测",
+              "后测"
+            ],
+            [
+              "练习组",
+              "20",
+              "7.2",
+              "4.1"
+            ],
+            [
+              "对照组",
+              "20",
+              "7.0",
+              "6.2"
+            ]
+          ]
+        },
+        {
+          "elType": "text",
+          "id": "gap",
+          "text": "2.3 次",
+          "x": 807,
+          "y": 328,
+          "width": 395,
+          "height": 107,
+          "fontSize": 75,
+          "fill": "#633E9C",
+          "verticalAlign": "middle",
+          "bold": true
+        },
+        {
+          "elType": "text",
+          "id": "description",
+          "text": "练习组每百字少停顿 3.1 次，\n对照组少 0.8 次。两组降幅\n相差 2.3 次。",
+          "x": 810,
+          "y": 450,
+          "width": 411,
+          "height": 123,
+          "fontSize": 23,
+          "fill": "#332B44",
+          "verticalAlign": "middle",
+          "styleClass": "copy",
+          "role": "insight"
+        },
+        {
+          "elType": "shape-rect",
+          "id": "footer-rule",
+          "x": 72,
+          "y": 622,
+          "width": 1135,
+          "height": 1,
+          "fill": "#AEA6BF"
+        },
+        {
+          "elType": "text",
+          "id": "source",
+          "text": "模拟实验。这里只比较组均值，未检验差异的统计显著性。",
+          "x": 72,
+          "y": 638,
+          "width": 1118,
+          "height": 42,
+          "fontSize": 18,
+          "fill": "#57536A",
+          "verticalAlign": "middle",
+          "styleClass": "foot"
+        }
+      ]
+    }
+  ]
+}

@@ -189,5 +189,9 @@
     "rasterized": 2,
     "skipped": 0,
     "failed": 0
+  },
+  "design": {
+    "slides": 4,
+    "suggestions": []
   }
 }

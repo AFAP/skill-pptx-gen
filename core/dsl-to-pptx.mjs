@@ -182,6 +182,34 @@ export const BUILTIN_THEMES = {
     surface: '#FFFFFF', surfaceAlt: '#EAF0F5', border: '#D8E1E8', radius: 12,
     pagePadding: 48, titleMarker: 'bar', footer: true,
   },
+  'ink-celadon': {
+    palette: ['#093E42','#17776F','#C2DDCE','#A36143','#568588','#D8CDB8'],
+    background: '#F5F2E9', text: '#102D33', textSecondary: '#425F60',
+    primary: '#093E42', accent: '#17776F', accentText: '#146660', onAccent: '#FFFFFF', fontFamily: 'Microsoft YaHei',
+    surface: '#FFFEF9', surfaceAlt: '#E4EEE7', border: '#CFDCD3', radius: 2,
+    pagePadding: 78, titleMarker: 'line', footer: false,
+  },
+  'retro-print': {
+    palette: ['#103C2D','#FFC928','#AD3719','#56815A','#DB7939','#7D5E35'],
+    background: '#FFF4D7', text: '#103C2D', textSecondary: '#475641',
+    primary: '#103C2D', accent: '#FFC928', accentText: '#AD3719', onAccent: '#103C2D', fontFamily: 'Microsoft YaHei',
+    surface: '#FFFCF3', surfaceAlt: '#FFE8A5', border: '#E7CC88', radius: 6,
+    pagePadding: 62, titleMarker: 'bar', footer: false,
+  },
+  'marine-engineering': {
+    palette: ['#033644','#007065','#D28126','#56889A','#5F7483','#73B3A4'],
+    background: '#F6FBFA', text: '#002C3C', textSecondary: '#385C67',
+    primary: '#033644', accent: '#007065', accentText: '#006459', onAccent: '#FFFFFF', fontFamily: 'Microsoft YaHei',
+    surface: '#FFFFFF', surfaceAlt: '#E3F1EF', border: '#C2DCD9', radius: 0,
+    pagePadding: 56, titleMarker: 'line', footer: true,
+  },
+  'academic-paper': {
+    palette: ['#30224F','#6B45AB','#496A9B','#B87F4E','#A580BC','#788BA7'],
+    background: '#FAF9F6', text: '#261F39', textSecondary: '#57536A',
+    primary: '#30224F', accent: '#6B45AB', accentText: '#633E9C', onAccent: '#FFFFFF', fontFamily: 'Microsoft YaHei',
+    surface: '#FFFFFF', surfaceAlt: '#EEEAF6', border: '#D5D0E1', radius: 2,
+    pagePadding: 72, titleMarker: 'line', footer: true,
+  },
   // 源自 PptxGenJS-Preview utils.js 的经典主题色板（schema 示例使用的 business 也在此注册）
   business: {
     palette: ['#1E3A5F', '#2C5282', '#3182CE', '#C9A96E', '#D4AF37', '#B7943C', '#2D3748', '#4A5568', '#718096'],

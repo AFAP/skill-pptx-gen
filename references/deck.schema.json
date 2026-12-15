@@ -205,6 +205,27 @@
         "chart": {
           "type": "object"
         },
+        "elementOverrides": {
+          "type": "array",
+          "description": "Per-instance text and picture edits applied after expansion.",
+          "items": {
+            "type": "object",
+            "required": ["id", "elType"],
+            "properties": {
+              "id": { "type": "string" },
+              "elType": { "enum": ["text", "image"] },
+              "fontSize": { "type": "number", "exclusiveMinimum": 0 },
+              "fill": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "bold": { "type": "boolean" },
+              "italic": { "type": "boolean" },
+              "underline": { "type": "boolean" },
+              "align": { "enum": ["left", "center", "right"] },
+              "data": { "type": "string" },
+              "sizing": { "oneOf": [{ "enum": ["cover", "contain"] }, { "type": "object" }] }
+            },
+            "additionalProperties": false
+          }
+        },
         "elements": {
           "type": "array",
           "items": {

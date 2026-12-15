@@ -16,7 +16,7 @@ npm run release:verify -- dist/ppt-gen.zip --check-browser
 
 没有 Chrome/Edge 的构建机可省去浏览器测试及 `--check-browser`，验收报告会记录 `browserChecked:false`。发布验收始终要求 SVG 实测成功；普通用户只做无 SVG 的稿件时可以不安装 sharp。`PPT_BROWSER` 可指定浏览器，验收命令也支持 `--browser <路径>`。
 
-`release:verify` 在系统临时目录解压 ZIP，执行 `npm ci --include=optional`，确认 `image-size`、`jszip`、`pptxgenjs` 和 `sharp` 都解析到解压包自己的 `node_modules`，再实测环境并从中文路径构建包含文字、相对路径 PNG、SVG、原生图表和表格的稿件。构建报告必须无失败、无跳过，OOXML 必须包含正文、表格和图表，并核对产物哈希。临时安装及验收产物结束后清理，不借用开发目录的依赖。
+`release:verify` 在系统临时目录解压 ZIP，执行 `npm ci --include=optional`，确认 `image-size`、`jszip`、`pptxgenjs` 和 `sharp` 都解析到解压包自己的 `node_modules`，再实测环境并从中文路径构建包含文字、相对路径 PNG、SVG、原生图表和表格的稿件。构建报告必须无失败、无跳过，OOXML 必须包含正文、表格和图表，并核对产物哈希。同时构建包内八页设计样稿，验证随包图片可用、无失败和跳过、无设计建议。临时安装及验收产物结束后清理，不借用开发目录的依赖。
 
 成功的发布产物：
 
@@ -35,8 +35,8 @@ npm run release:verify -- dist/ppt-gen.zip --check-browser
 
 - `SKILL.md`、`package.json`、锁文件。
 - `core/` 中的 `.mjs`/`.js`、`references/` 中的 `.md`/`.json`。
-- 运行命令和所需的浏览器、环境预检工具库。
-- 两个离线浏览器运行库及技能 Logo。
+- 运行命令、`tools/preview-shell.mjs`、浏览器和环境预检工具库。
+- 两个离线浏览器运行库、技能 Logo 和八页设计样稿引用的四张 `assets/reference-*.jpg`。
 
 仓库与市场包采用相同的低层级结构：根目录下的资源目录都直接放文件，不再嵌套。运行及发布辅助模块统一放在 `tools/`；测试输入为 `tests/fixture-deck.mjs`、`tests/fixture-webslide.html`；示例图片直接放在 `examples/`。发布工具与测试仍按白名单排除，不通过移动目录改变打包范围。
 
@@ -51,7 +51,7 @@ ppt-gen/
 ├── core/          （直接放 .mjs/.js 文件）
 ├── tools/         （命令与运行时辅助文件平铺）
 ├── references/    （直接放 .md/.json 文件）
-└── assets/        （运行库与 Logo）
+└── assets/        （运行库、Logo 与设计参考图）
 ```
 
 官方技能结构示例见下方链接；两级深度限制同时以平台实际返回的“目录层级超限”错误为依据。打包、验包都会拒绝超深文件和空目录，并检查运行模块的相对 import 是否全部包含在 ZIP 中。验收报告的 `layout.maxDirectoryDepth` 记录实际目录级数。通过本地门禁后仍须提交平台解析，不能把本地运行验收等同于市场解析通过。

@@ -5,7 +5,8 @@ import { compileDeck } from '../core/compile-deck.mjs';
 import { validateDeck } from '../core/dsl-validate.mjs';
 import { slides } from './fixture-deck.mjs';
 
-for (const style of ['navy-report', 'clean-minimal', 'tech-dark', 'warm-editorial', 'data-dashboard']) {
+for (const style of ['navy-report', 'clean-minimal', 'tech-dark', 'warm-editorial', 'data-dashboard',
+  'ink-celadon', 'retro-print', 'marine-engineering', 'academic-paper']) {
   const deck = { dslVersion: 3, style, slides };
   const result = validateDeck(deck);
   assert.equal(result.ok, true, `${style}: ${result.errors.join('; ')}`);

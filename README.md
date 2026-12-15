@@ -32,11 +32,14 @@ node tools/build_all.mjs examples/wind.deck.json -o output
 
 生成物包括 `*.preview.html`、`*.pptx`、`*.report.json` 和记录源文件/产物 SHA-256 的 `*.build.json`。各步骤使用同一源快照，全部成功才发布；构建失败会保留上一套完整产物。最终交付要求报告的 `failed`、`skipped` 均为 0。
 
-预览页默认支持双击有明确源路径的文字修改，可下载保留主题令牌和语义结构的新 `deck.json`，也可直接在浏览器导出 PPTX。循环序号、混合插值等派生文字为只读，避免错误回写；浏览器不会自动覆盖原始源文件。纯审阅可给 `make_preview` 传 `--no-edit`。
+## 在网页里改稿
 
-预览工具栏支持按页跳转，每页下方可写改稿意见并复制带页码和标题的清单。创作时可从主题、现成材料或参考稿起步，按会场汇报或会后传阅试排关键页。见 [起稿与试排](references/brief-to-design.md)。
+- 左侧缩略图可以跳页。单击文字即可调整字号、颜色、粗斜体、下划线与对齐。双击文字改内容，双击普通图片换图，也可拖动裁切。
+- 「排版检查」汇总源稿校验和浏览器实测结果。按页定位溢出、越界和低对比度等问题，修改后自动复查。
+- 用 Ctrl/Cmd + Z 撤销，Ctrl/Cmd + Shift + Z 重做。已确认的修改和逐页意见自动保存到本机浏览器，重开同一份预览时可选恢复。
+- 用「下载源稿」保留后续编辑能力，用「导出 PPTX」交付。批注意见可另行复制。纯审阅预览可用 `make_preview --no-edit`。
 
-改字会保留原数据类型，重新编译整套场景，同步刷新依赖该字段的文字和几何；不合法的输入不会保存。浏览器与 CLI 共用编译、导出和 OOXML 修复模块。
+详细操作和本地存储限制见 [网页编辑与恢复](references/cli.md)。会场汇报和传阅版的设计差异见 [起稿与试排](references/brief-to-design.md)。
 
 首次使用或环境变化后运行 `npm run doctor`。SVG 任务加 `--require-svg`，WebSlide 或浏览器实测任务加 `--require-browser`；两者可同时使用，如 `npm run doctor -- --require-svg --require-browser`。默认缺少可选能力只提示；显式要求的能力不可用时返回非零退出码。`--json` 提供结构化诊断。
 
@@ -50,6 +53,18 @@ npm run release:verify -- dist/ppt-gen.zip --check-browser
 第一条命令生成白名单 ZIP，逐文件 SHA-256 清单位于 ZIP 内的 `package-manifest.json`，ZIP 自身的校验值另存为 `*.zip.sha256`。第二条在系统临时目录解压，重新 `npm ci`，实测 SVG、严格构建及可选的 Chrome/Edge 检查，并在 ZIP 旁生成 `*.verify.json`。重新打包会清除同名旧验收报告；只上传通过最新验收的 ZIP。不指定 `-o` 时默认包名包含当前版本号。完整流程和打包范围见 [发布说明](docs/releasing.md)。
 
 仓库与市场 ZIP 都采用低层级结构（`根目录/资源目录/文件`）：工具平铺在 `tools/`，测试及输入平铺在 `tests/`，示例及图片平铺在 `examples/`。`npm run check:layout` 防止维护目录重新嵌套，测试和打包也会执行该检查；ZIP 另查目录深度与相对 import 完整性，本地验收后还需通过平台解析。
+
+## 八种设计参考
+
+[设计参考库](references/design-library.md) 展示极简商务、咨询分析、科技发布会、杂志编辑、东方美学、创意插画、工业工程和学术答辩八种方向。下图来自桌面 PowerPoint，每页的讲者备注解释了构图选择。[八页源稿](references/design-samples.deck.json)和四张配图随技能发布，示例数据为模拟数据。
+
+[![八种演示风格的 PowerPoint 实际效果](screenshot/design-samples.png)](screenshot/design-samples.png)
+
+```bash
+node tools/build_all.mjs references/design-samples.deck.json -o output/design
+```
+
+在网页「排版检查」里可以查看整套设计建议。连续多页构图雷同、圆角框或图标过多、主次不明显、图表缺解读、过渡页接近正文时，点击建议可跳到对应页。转换报告的 `design.suggestions` 记录相同建议，供人工取舍，不阻止导出。
 
 ## 三套可编辑样板
 
@@ -141,7 +156,7 @@ WebSlide 只提取显式标记的节点。支持范围与降级规则见 [WebSli
 
 ## 默认样式
 
-推荐的常用预设：`navy-report`、`clean-minimal`、`tech-dark`、`warm-editorial`、`data-dashboard`。样式只定义视觉令牌，不绑定版式；详细字段见 [默认样式](references/styles.md)。
+[默认样式](references/styles.md) 提供九个常用预设。用 `theme` 选择配色、字体和留白等默认值，按每页内容安排构图。
 
 未指定样式时默认使用 `navy-report`；`navy-brief` 仅作为旧名称兼容。
 

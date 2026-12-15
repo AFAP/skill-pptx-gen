@@ -11,6 +11,7 @@ import { MACRO_TYPES } from './connectors.mjs';
 import { COMPOSITION_TYPES } from './creative-expand.mjs';
 import { compileDeck, CURRENT_DSL_VERSION } from './compile-deck.mjs';
 import { validateShapePathElement } from './shape-path.mjs';
+import { reviewDesign } from './design-review.mjs';
 import { LAYOUT_TYPES, normalizeLayoutName } from './layouts.mjs';
 import { isShapeElement, isSupportedShape, shapeInfo, resolveShape } from './shape-geometry.mjs';
 import { capabilityIssues } from './capabilities.mjs';
@@ -651,7 +652,8 @@ export function validateDeck(deck, opts = {}) {
     }
   });
 
-  return { ok: errors.length === 0, errors, warnings, theme };
+  return { ok: errors.length === 0, errors, warnings, theme,
+    ...(errors.length ? {} : { design: reviewDesign(resolved) }) };
 }
 
 /** CLI 友好的格式化输出 */
@@ -666,5 +668,9 @@ export function formatReport(result) {
     result.warnings.forEach(w => lines.push(`  - ${w}`));
   }
   if (!lines.length) lines.push('✅ 校验通过，无错误无警告');
+  if (result.design?.suggestions.length) {
+    lines.push('设计建议（可选，不影响导出）');
+    for (const suggestion of result.design.suggestions) lines.push('  - 第 ' + suggestion.page + ' 页 · ' + suggestion.message);
+  }
   return lines.join('\n');
 }

@@ -104,13 +104,15 @@
 
 回归测试分工：
 
-- `npm test`：先检查仓库低层级结构，再执行 `smoke` / `shapes` / `semantic-layouts` / `integration` / `parity` / `regressions` / `tooling`，均不依赖浏览器。
+- `npm test`：先检查仓库低层级结构，再执行 `smoke` / `shapes` / `semantic-layouts` / `integration` / `parity` / `regressions` / `editor` / `design-review` / `tooling`，均不依赖浏览器。
   - `shapes`：91 个形状的几何自检（坐标必须落在包围盒内、曲线上点严格校验、`exact` 分类分布）与**文档防漂移**。
   - `parity`：选项映射 + 能力注册表 + **真实生成的 OOXML 断言**（preset 名、adj 调整值、`srcRect` 裁切百分比、
     `strike`、`wrap`、对象名、虚线、箭头头部，以及图表 `c:max`/`c:majorGridlines`/`c:barDir`/`c:holeSize`/`c:smooth`）。
   - 每个受支持的图表选项都必须在能力注册表登记，`parity` 会逐个断言，防止新增选项时漏掉一致性声明。
+  - `editor` 覆盖文字样式和图片修改的源稿回写、编译和导出。
+  - `design-review` 检查六类可选设计建议、源稿不变性及八种样稿的有效性。
   - `tooling`：环境诊断、跨平台 npm 定位、可复现归档、白名单与哈希、失败报告与旧验收报告失效。
-- `npm run test:browser`：额外执行真实浏览器改字导出与 CSS 提取。
+- `npm run test:browser`：实测网页编辑、图片裁切、历史记录、草稿恢复、排版与设计建议刷新、只读模式、导出及 CSS 提取。
 
 ## 字体
 

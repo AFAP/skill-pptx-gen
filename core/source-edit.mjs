@@ -24,6 +24,21 @@ export function editDeckText(source, pointer, text, previousDeck) {
     value = value === 'true';
   } else if (typeof old !== 'string') throw new Error(`${pointer}: 只支持标量文字字段`);
   parent[key] = value;
+  return prepareEditedDeck(next, previousDeck);
+}
+
+export function editDeckElement(source, slideIndex, id, elType, changes, previousDeck) {
+  const next = structuredClone(source);
+  if (!Number.isInteger(slideIndex) || !next.slides[slideIndex]) throw new Error('找不到该页');
+  const overrides = next.slides[slideIndex].elementOverrides ??= [];
+  const index = overrides.findIndex(entry => entry.id === id);
+  const patch = { ...overrides[index], ...changes, id, elType };
+  if (index < 0) overrides.push(patch);
+  else overrides[index] = patch;
+  return prepareEditedDeck(next, previousDeck);
+}
+
+export function prepareEditedDeck(next, previousDeck) {
   const validation = validateDeck(next);
   if (!validation.ok) throw new Error(validation.errors.join('\n'));
   const { deck, theme } = compileDeck(next);

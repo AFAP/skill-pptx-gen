@@ -29,6 +29,12 @@ node tools/check_preview.mjs preview.html --json --screenshots output/slides
 
 `--allow-partial` 仅限用户明确接受的不完整调试输出。
 
+## 整套设计建议
+
+运行 `node tools/check_deck.mjs deck.json --json` 或查看 `*.report.json` 的 `design.suggestions`。每条建议带有从 1 开始的 `page`、规则 `code`、说明 `message`，能定位到元素时还带 `elementId`。网页的「排版检查」也会单列这些建议，点击即可跳页，编辑后重新检查。
+
+[六项复核规则](design-library.md)涉及重复布局、圆角框、图标、视觉重点、图表解读和过渡页节奏。它们供人工判断，不影响校验结果、告警数量和导出。
+
 ## 对照网页和 PowerPoint
 
 在具备 Chrome 或 Edge 以及桌面版 PowerPoint 的 Windows 环境下，可对同一次本地构建生成的可信文件执行以下命令。普通构建无需安装 Office。
@@ -41,7 +47,16 @@ node tools/check_preview.mjs preview.html --json --screenshots output/slides
 
 只要浏览器侧数据时，可运行 `node tools/check_preview.mjs output/deck.preview.html --layout output/web.json`，保存逐页文本框名称、文字、行数和告警。
 
-## 预览改字闭环
+## 网页编辑与恢复
+
+- 用左侧缩略图或跳页菜单定位。窄屏可点左上角按钮展开缩略图。单击文字调整字号（px）、颜色、粗斜体、下划线和水平对齐，双击修改可回写的内容。Shift + Enter 确认，Esc 取消。
+- 单击普通图片可选择完整显示、裁满或裁切。裁切时拖动取景或使用滑杆，再点「应用裁切」。双击可换成本机 PNG 或 JPEG。换图保留图框与圆角，原来的手动选区会重置。幻灯片背景和 SVG 不在此编辑范围内。
+- 确认编辑后，整套源稿重新校验。点「排版检查」查看文字溢出、对比度等提示，点具体问题回到该页。排版告警不阻止导出。检查无法判断手写文字与图表数字是否一致。
+- 工具栏支持最近 40 步撤销和重做，快捷键为 Ctrl/Cmd + Z、Ctrl/Cmd + Shift + Z 或 Ctrl + Y。在输入框内优先使用系统的文字撤销。
+- 草稿自动保存已确认的修改与逐页意见。使用同一浏览器、同一路径和相同源稿再次打开时，可恢复或放弃。常规稿存入本机 localStorage，较大图片稿会尝试 IndexedDB。隐私模式、存储空间或浏览器权限可能影响保存。请留意工具栏状态，重要修改请下载源稿，意见另行复制。共享电脑上用完可重开预览并放弃草稿。
+- `--no-edit` 只提供审阅、意见复制和原稿 PPTX 导出，关闭文字与图片编辑、草稿存取及源稿下载。
+
+## 源稿回写
 
 1. 打开 `*.preview.html`，双击可回写文字修改，导出 PPTX 或下载新 `deck.json`。
 2. 源字段类型不变；数字、布尔值必须合法。重新编译会刷新依赖该字段的文字和几何，失败则回滚。
@@ -54,4 +69,4 @@ node tools/check_preview.mjs preview.html --json --screenshots output/slides
 
 用工具栏的「跳到页面」定位幻灯片，展开该页下方的「写改稿意见」。写完点击「复制改稿清单」，将含页码和标题的意见发回对话。剪贴板访问受限时，预览会打开已选中文本的清单供手动复制。
 
-意见在当前打开的预览中暂存，关闭前复制即可保留。文字改动和逐页意见可以一起使用，`--no-edit` 预览也可写意见。
+意见与演示文稿内容分开保存，不进入下载的 JSON 或 PPTX。纯审阅模式下请在关闭前复制意见。

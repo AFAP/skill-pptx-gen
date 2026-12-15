@@ -31,7 +31,7 @@ try {
 
 const report = validateDeck(deck);
 if (asJson) {
-  console.log(JSON.stringify({ ok: report.ok, errors: report.errors, warnings: report.warnings }, null, 2));
+  console.log(JSON.stringify({ ok: report.ok, errors: report.errors, warnings: report.warnings, design: report.design }, null, 2));
 } else {
   console.log(formatReport(report));
 }

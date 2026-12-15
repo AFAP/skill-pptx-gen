@@ -1,6 +1,6 @@
 {
   "name": "ppt-gen",
-  "version": "2.5.0",
+  "version": "2.7.0",
   "description": "AI PPT 生成器，从同一份源稿生成可改字的网页预览和可编辑 PPTX",
   "type": "module",
   "private": true,
@@ -17,8 +17,8 @@
     "check:layout": "node tools/repo-layout.mjs",
     "release:pack": "node tools/package_skill.mjs",
     "release:verify": "node tools/verify_package.mjs",
-    "test": "node tools/repo-layout.mjs && node tests/smoke.mjs && node tests/shapes.mjs && node tests/semantic-layouts.mjs && node tests/integration.mjs && node tests/parity.mjs && node tests/regressions.mjs && node tests/tooling.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test": "node tools/repo-layout.mjs && node tests/smoke.mjs && node tests/shapes.mjs && node tests/semantic-layouts.mjs && node tests/integration.mjs && node tests/parity.mjs && node tests/regressions.mjs && node tests/editor.mjs && node tests/design-review.mjs && node tests/tooling.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/editor-browser.mjs"
   },
   "dependencies": {
     "image-size": "^1.2.1",

@@ -1,4 +1,5 @@
 /** The same scene-to-presentation orchestration in Node and the browser. */
+import { reviewDesign } from './design-review.mjs';
 import { applyElement, slideBackground, parseColor, INCH_W, INCH_H } from './dsl-to-pptx.mjs';
 
 export function sceneResourceErrors(deck) {
@@ -16,6 +17,7 @@ export function sceneResourceErrors(deck) {
 
 export function presentationFromScene(PptxGenJS, deck, theme, { strict = true, logger = console } = {}) {
   const report = { mode: strict ? 'strict' : 'allow-partial', slides: [], summary: { total: 0, editable: 0, rasterized: 0, skipped: 0, failed: 0 } };
+  report.design = reviewDesign(deck);
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: 'WIDE_1280', width: INCH_W, height: INCH_H });
   pptx.layout = 'WIDE_1280';

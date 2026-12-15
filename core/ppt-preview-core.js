@@ -229,7 +229,7 @@
 
   /* ---------- 元素渲染 ---------- */
 
-  async function renderImage(elop, group) {
+  async function renderImage(elop, group, layer, opts) {
     const src = elop._data || elop.data || elop.path || elop.url;
     if (!src) {
       // 仅有 prompt（AI 生图占位）：画占位框
@@ -261,17 +261,21 @@
         x: crop.x * img.naturalWidth, y: crop.y * img.naturalHeight,
         width: crop.width * img.naturalWidth, height: crop.height * img.naturalHeight,
       };
+      let target = group;
       if (elop.rounding === true) {
         // Use the fitted image bounds, including letterboxing in contain mode.
         const clip = new Konva.Group({ clipFunc(ctx) {
           ctx.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
         } });
         group.add(clip);
-        clip.add(new Konva.Image({ ...cfg, cornerRadius: 0 }));
+        target = clip;
+        cfg.cornerRadius = 0;
       } else {
         cfg.cornerRadius = Math.min(cfg.cornerRadius, width / 2, height / 2);
-        group.add(new Konva.Image(cfg));
       }
+      const node = new Konva.Image(cfg);
+      node._elop = elop;
+      target.add(node);
     } catch (e) {
       const ph = new Konva.Rect({ x: elop.x, y: elop.y, width: elop.width, height: elop.height, fill: '#FEE2E2', stroke: '#FCA5A5', strokeWidth: 1 });
       const label = new Konva.Text({ x: elop.x, y: elop.y, width: elop.width, height: elop.height, text: '图片加载失败', fontSize: 13, fill: '#B91C1C', align: 'center', verticalAlign: 'middle' });
@@ -931,21 +935,39 @@
       const pos = textNode.getAbsoluteTransform().point({ x: 0, y: 0 });
       const scale = stage.scaleX() || 1;
       const textarea = document.createElement('textarea');
+      textarea.setAttribute('aria-label', '修改文字');
       document.body.appendChild(textarea);
       Object.assign(textarea.style, {
-        position: 'fixed', zIndex: 9999,
-        top: (stageBox.top + pos.y) + 'px',
-        left: (stageBox.left + pos.x) + 'px',
+        position: 'absolute', zIndex: 9999,
+        top: (window.scrollY + stageBox.top + pos.y) + 'px',
+        left: (window.scrollX + stageBox.left + pos.x) + 'px',
         width: textNode.width() * scale + 'px',
         height: Math.max(textNode.height() * scale, 40) + 'px',
         fontSize: textNode.fontSize() * scale + 'px',
-        fontFamily: textNode.fontFamily(), color: textNode.fill(),
+        fontFamily: textNode.fontFamily(), color: '#152e2b',
+        fontWeight: textNode.fontStyle().includes('bold') ? 'bold' : 'normal',
         textAlign: textNode.align(), lineHeight: textNode.lineHeight() || 1.25,
         border: '2px solid #2563EB', borderRadius: '4px', background: 'rgba(255,255,255,0.98)',
         outline: 'none', resize: 'none', padding: '4px', margin: '0',
         transformOrigin: 'top left', transform: 'rotate(' + textNode.getAbsoluteRotation() + 'deg)',
       });
       textarea.value = textNode.text();
+      const warning = document.createElement('div');
+      warning.setAttribute('role', 'status');
+      warning.className = 'live-warning';
+      warning.hidden = true;
+      document.body.append(warning);
+      textarea.addEventListener('input', () => {
+        const unwrapped = textNode.wrap() === 'none';
+        const measure = new Konva.Text({ ...textNode.getAttrs(), text: textarea.value, ellipsis: false,
+          height: undefined, ...(unwrapped ? { width: undefined } : {}) });
+        const tooWide = unwrapped && measure.width() > textNode.width() + 2;
+        const tooHigh = measure.height() > textNode.height() + 2;
+        measure.destroy();
+        warning.hidden = !(tooWide || tooHigh);
+        warning.textContent = warning.hidden ? '' : '文字可能超出文本框，请精简内容或调小字号。';
+        textarea.style.borderColor = warning.hidden ? '#2563EB' : '#BB580C';
+      });
       textarea.focus();
       let finished = false;
       const finish = async commit => {
@@ -953,7 +975,8 @@
         finished = true;
         const value = textarea.value;
         textarea.remove();
-        if (commit) {
+        warning.remove();
+        if (commit && value !== textNode.text()) {
           try {
             if (typeof opts.onTextEdit === 'function') await opts.onTextEdit(textNode, value);
             else { textNode.text(value); layer.batchDraw(); }
@@ -962,6 +985,7 @@
       };
       textarea.addEventListener('blur', () => finish(true));
       textarea.addEventListener('keydown', e => {
+        if (e.isComposing) return;
         if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); finish(true); }
         if (e.key === 'Escape') finish(false);
       });
@@ -1015,7 +1039,8 @@
           group.add(target);
           rendered = { ...elop, rotation: 0, rotate: 0, ...(['chart', 'table'].includes(elop.elType) ? { opacity: 1 } : {}) };
         }
-        await r(rendered, target, layer, { ...opts, _elementIndex: i });
+        const diagnose = opts.onDiagnostic && (item => opts.onDiagnostic({ ...item, page: opts._slideIndex + 1, elementId: elop.id }));
+        await r(rendered, target, layer, { ...opts, _elementIndex: i, onDiagnostic: diagnose });
         // A rotated image was rendered from a copy. Keep the loaded dimensions
         // for browser export even when the preview has no embedded resources.
         if (rendered !== elop && rendered._imageSize) elop._imageSize = rendered._imageSize;
@@ -1044,47 +1069,52 @@
     const textSecondary = opts.textSecondary || (theme.textSecondary ? '#' + theme.textSecondary : '#667085');
     container.innerHTML = '';
     const out = [];
-    for (let i = 0; i < (deck.slides || []).length; i++) {
-      const slideSpec = deck.slides[i];
-      const holder = document.createElement('div');
-      holder.style.cssText = `width:${PPT_WIDTH * scale}px;height:${PPT_HEIGHT * scale}px;margin:${gap / 2}px auto;box-shadow:0 4px 24px rgba(0,0,0,0.12);border-radius:4px;overflow:hidden;`;
-      container.appendChild(holder);
-      const stage = new Konva.Stage({ container: holder, width: PPT_WIDTH * scale, height: PPT_HEIGHT * scale, scaleX: scale, scaleY: scale });
-      const layer = new Konva.Layer();
-      stage.add(layer);
-      // 背景：颜色直接铺底；缺省回退 theme.background（与导出端 slideBackground 一致）
-      const bgSpec = slideSpec.background || (theme.background ? (String(theme.background).startsWith('#') ? theme.background : '#' + theme.background) : null);
-      const bgColor = colorToFill(bgSpec);
-      const bgIsColor = bgColor && isColorStr(bgColor);
-      if (bgIsColor) {
-        layer.add(new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: bgColor }));
-      } else if (typeof bgSpec === 'string' && bgSpec) {
-        await loadImage(bgSpec).then(img => {
-          slideSpec._backgroundSize = { width: img.naturalWidth, height: img.naturalHeight };
-          const frame = { width: PPT_WIDTH, height: PPT_HEIGHT };
-          const { crop } = imagePlacement(frame, slideSpec._backgroundSize);
-          const bgImg = new Konva.Image({ ...frame, image: img, crop: {
-            x: crop.x * img.naturalWidth, y: crop.y * img.naturalHeight,
-            width: crop.width * img.naturalWidth, height: crop.height * img.naturalHeight,
-          } });
-          layer.add(bgImg);
-          bgImg.moveToBottom();
-          layer.batchDraw();
-        }).catch(error => {
-          if (opts.strict !== false) throw new Error(`第${i + 1}页背景: ${error.message}`);
-          const fallback = new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: '#F1F5F9' });
-          layer.add(fallback);
-          fallback.moveToBottom(); // 失败占位不能盖住已渲染内容
-          layer.batchDraw();
-        });
-      } else {
-        layer.add(new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: '#FFFFFF' }));
+    try {
+      for (let i = 0; i < (deck.slides || []).length; i++) {
+        const slideSpec = deck.slides[i];
+        const holder = document.createElement('div');
+        holder.style.cssText = `width:${PPT_WIDTH * scale}px;height:${PPT_HEIGHT * scale}px;margin:${gap / 2}px auto;box-shadow:0 4px 24px rgba(0,0,0,0.12);border-radius:4px;overflow:hidden;`;
+        container.appendChild(holder);
+        const stage = new Konva.Stage({ container: holder, width: PPT_WIDTH * scale, height: PPT_HEIGHT * scale, scaleX: scale, scaleY: scale });
+        const layer = new Konva.Layer();
+        out.push({ stage, layer, holder });
+        stage.add(layer);
+        // 背景：颜色直接铺底；缺省回退 theme.background（与导出端 slideBackground 一致）
+        const bgSpec = slideSpec.background || (theme.background ? (String(theme.background).startsWith('#') ? theme.background : '#' + theme.background) : null);
+        const bgColor = colorToFill(bgSpec);
+        const bgIsColor = bgColor && isColorStr(bgColor);
+        if (bgIsColor) {
+          layer.add(new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: bgColor }));
+        } else if (typeof bgSpec === 'string' && bgSpec) {
+          await loadImage(bgSpec).then(img => {
+            slideSpec._backgroundSize = { width: img.naturalWidth, height: img.naturalHeight };
+            const frame = { width: PPT_WIDTH, height: PPT_HEIGHT };
+            const { crop } = imagePlacement(frame, slideSpec._backgroundSize);
+            const bgImg = new Konva.Image({ ...frame, image: img, crop: {
+              x: crop.x * img.naturalWidth, y: crop.y * img.naturalHeight,
+              width: crop.width * img.naturalWidth, height: crop.height * img.naturalHeight,
+            } });
+            layer.add(bgImg);
+            bgImg.moveToBottom();
+            layer.batchDraw();
+          }).catch(error => {
+            if (opts.strict !== false) throw new Error(`第${i + 1}页背景: ${error.message}`);
+            const fallback = new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: '#F1F5F9' });
+            layer.add(fallback);
+            fallback.moveToBottom(); // 失败占位不能盖住已渲染内容
+            layer.batchDraw();
+          });
+        } else {
+          layer.add(new Konva.Rect({ x: 0, y: 0, width: PPT_WIDTH, height: PPT_HEIGHT, fill: '#FFFFFF' }));
+        }
+        const slideOpts = { ...opts, _slideIndex: i, palette, primary, text, textSecondary, slideBackground: bgColor || '#FFFFFF' };
+        await renderElements(slideSpec.elements, layer, layer, slideOpts);
       }
-      const slideOpts = { ...opts, _slideIndex: i, palette, primary, text, textSecondary, slideBackground: bgColor || '#FFFFFF' };
-      await renderElements(slideSpec.elements, layer, layer, slideOpts);
-      out.push({ stage, layer, holder });
+      return out;
+    } catch (error) {
+      for (const { stage } of out) stage.destroy();
+      throw error;
     }
-    return out;
   }
 
   /** 缩放（不重建 Stage）：直接调 scale 与尺寸 */

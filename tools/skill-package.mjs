@@ -8,9 +8,11 @@ import { checkRepoLayout } from './repo-layout.mjs';
 const files = new Set([
   'SKILL.md', 'package.json', 'package-lock.json',
   'tools/check_powerpoint.ps1',
+  'assets/reference-kiln-studio.jpg', 'assets/reference-kiln-vase.jpg',
+  'assets/reference-coffee-bar.jpg', 'assets/reference-wind-boat.jpg',
   'assets/konva.10.0.12.min.js', 'assets/pptxgen.4.0.1.js', 'assets/logo.png',
   ...['build_all', 'build_pptx', 'check_deck', 'check_preview', 'html_to_deck', 'make_preview', 'doctor'].map(name => `tools/${name}.mjs`),
-  ...['browser', 'browser-bundle', 'environment'].map(name => `tools/${name}.mjs`),
+  ...['browser', 'browser-bundle', 'environment', 'preview-shell'].map(name => `tools/${name}.mjs`),
 ]);
 const trees = { core: new Set(['.mjs', '.js']), references: new Set(['.md', '.json']) };
 const runtimeScripts = new Set(['check', 'build', 'build:all', 'html', 'preview', 'doctor']);

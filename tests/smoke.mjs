@@ -145,7 +145,8 @@ assert.equal(derivedRepeat.deck.slides[0].elements[0].sourcePath, undefined);
 assert.equal(derivedRepeat.deck.slides[0].elements[1].sourcePath, undefined);
 assert.ok(derivedRepeat.deck.slides[0].elements.every(el => !('_sourcePathDerived' in el)));
 assert.ok(validateDeck({ styleClasses: { ok: {} }, slides: [{ elements: [{ elType: 'shape-rect', styleClass: 'missing', x: 0, y: 0, width: 10, height: 10 }] }] }).errors.some(e => e.includes('未知 styleClass')));
-for (const style of ['navy-report', 'clean-minimal', 'tech-dark', 'warm-editorial', 'data-dashboard']) {
+for (const style of ['navy-report', 'clean-minimal', 'tech-dark', 'warm-editorial', 'data-dashboard',
+  'ink-celadon', 'retro-print', 'marine-engineering', 'academic-paper']) {
   const styled = validateDeck({ style, slides: [{ layout: 'timeline', title: '样式验证', items: [{ date: '01', title: '节点', body: '正文' }, { date: '02', title: '节点', body: '正文' }] }] });
   assert.equal(styled.ok, true, `${style}: ${styled.errors.join('; ')}`);
   assert.deepEqual(styled.warnings, [], `${style}: ${styled.warnings.join('; ')}`);

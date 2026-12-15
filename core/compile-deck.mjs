@@ -6,6 +6,7 @@ import { expandCreativeElements } from './creative-expand.mjs';
 import { expandLayoutSlide, isSemanticSlide } from './layouts.mjs';
 import { buildShape, isShapeElement } from './shape-geometry.mjs';
 import { resolveDash, resolveWrap, DEFAULT_LINE_COLOR, LINE_ELEMENT_TYPES } from './style-map.mjs';
+import { applyElementOverrides } from './element-overrides.mjs';
 import { normalizeChartOptions } from './chart-options.mjs';
 
 export const CURRENT_DSL_VERSION = 3;
@@ -48,6 +49,8 @@ export function compileDeck(deck, opts = {}) {
     const result = isSemanticSlide(prepared)
       ? expandLayoutSlide(prepared, { slideIndex: si, pageCount, theme })
       : annotatePrimitiveSlide(prepared, si);
+    applyElementOverrides(result.elements, slide.elementOverrides, si + 1);
+    delete result.elementOverrides;
     for (const el of result.elements) {
       delete el._sourcePathDerived;
       // Only real, scalar source fields may be edited. Generated defaults stay read-only.
